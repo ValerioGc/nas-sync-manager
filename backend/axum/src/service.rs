@@ -533,12 +533,16 @@ impl Service {
                 .await;
             let (state, progress) = state_of(&sync, status.as_ref(), online);
             let status = status.unwrap_or_default();
-            let last_sync = folder_stats[&sync.id]["lastFile"]["at"]
-                .as_str()
-                .or_else(|| folder_stats[&sync.id]["lastScan"].as_str())
-                .map(str::to_owned)
-                // Syncthing reports a missing date as year 1 or 1970.
-                .filter(|at| !at.starts_with("0001") && !at.starts_with("1970"));
+            if state == "synced" {
+                store::mark_synced(&self.pool, &sync.id).await?;
+            }
+            let last_sync = store::synced_at(&self.pool, &sync.id).await?.or_else(|| {
+                folder_stats[&sync.id]["lastFile"]["at"]
+                    .as_str()
+                    // Syncthing reports a missing date as year 1 or 1970.
+                    .filter(|at| !at.starts_with("0001") && !at.starts_with("1970"))
+                    .map(str::to_owned)
+            });
             let trash_off = self.trash_off(&sync.nas_path).await;
             listed.push(Listed {
                 device_name: devices

@@ -68,11 +68,17 @@ async fn a_computer_pairs_again_and_leaves_with_its_syncs() {
     );
 
     save_sync(&pool, &sync("nas-a")).await.unwrap();
+    assert_eq!(synced_at(&pool, "nas-a").await.unwrap(), None);
+    mark_synced(&pool, "nas-a").await.unwrap();
+    let aligned = synced_at(&pool, "nas-a").await.unwrap();
+    assert!(aligned.is_some());
     let mut changed = sync("nas-a");
     changed.paused = true;
     save_sync(&pool, &changed).await.unwrap();
     save_sync(&pool, &sync("nas-b")).await.unwrap();
     assert_eq!(super::sync(&pool, "nas-a").await.unwrap(), Some(changed));
+    assert_eq!(synced_at(&pool, "nas-a").await.unwrap(), aligned);
+    assert_eq!(synced_at(&pool, "nas-x").await.unwrap(), None);
     assert_eq!(syncs(&pool).await.unwrap().len(), 2);
     assert!(delete_sync(&pool, "nas-b").await.unwrap());
     assert!(!delete_sync(&pool, "nas-b").await.unwrap());

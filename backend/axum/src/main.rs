@@ -328,6 +328,10 @@ async fn run(
         async move {
             loop {
                 service.declare().await;
+                // Keeps the time of the last alignment while no window is open.
+                if let Err(failure) = service.list(None).await {
+                    eprintln!("<4>the syncs were not read: {}", failure.message);
+                }
                 tokio::time::sleep(std::time::Duration::from_secs(30)).await;
             }
         }

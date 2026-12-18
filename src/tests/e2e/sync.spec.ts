@@ -30,7 +30,11 @@ test('manages a real backend sync, resolves a conflict, and retains NAS files on
   await expect(page.getByTestId(`sync_${id}`)).toContainText('Sincronizzato');
   await page.getByTestId(`detail_${id}`).click();
   await expect(page.getByTestId('sync_detail')).toContainText('*.tmp');
-  await expect(page.getByTestId('sync_detail')).toContainText('Modificato a.txt');
+  await expect(page.getByTestId('detail_changes')).toContainText('a.txt');
+  await expect(page.getByTestId('detail_changes')).toContainText('Modificato');
+  await expect(page.getByTestId('route_computer')).toContainText('/home/Foto');
+  await expect(page.getByTestId('sync_detail')).not.toContainText('Mai');
+  await page.screenshot({ path: testInfo.outputPath('sync-detail.png'), fullPage: true });
   await page.getByTestId('keep_other_a.sync-conflict-20261010-120000-ABCDEFG.txt').click();
   await expect(page.getByRole('dialog')).toContainText('cestino');
   await page.getByTestId('confirm_action').click();

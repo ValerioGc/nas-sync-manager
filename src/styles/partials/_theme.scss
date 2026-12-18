@@ -1,0 +1,10 @@
+:root {
+  --tone-info: #2467a8;
+}
+
+:root[data-theme='dark'] {
+  --tone-success: #4fc98a;
+  --tone-warning: #e3a94f;
+  --tone-error: #ef6b78;
+  --tone-info: #6db3f2;
+}

@@ -43,11 +43,13 @@ export function diskPath(path: string, volumes: Volume[]): string {
   return `/${parts.join('/')}`;
 }
 
-export function formatDate(value: string | number | null, locale: string): string {
+export function formatDate(value: string | number | null, locale: string, missing = '-'): string {
   if (value === null) {
-    return '-';
+    return missing;
   }
 
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString(locale);
+  return Number.isNaN(date.getTime())
+    ? missing
+    : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
 }

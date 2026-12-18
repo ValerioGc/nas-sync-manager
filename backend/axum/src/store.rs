@@ -152,12 +152,15 @@ pub async fn sync(pool: &SqlitePool, id: &str) -> Result<Option<Sync>, sqlx::Err
     .await
 }
 
-/// Inserts a new sync or replaces an existing one.
+/// Inserts a new sync or updates an existing one, keeping its last alignment.
 pub async fn save_sync(pool: &SqlitePool, sync: &Sync) -> Result<(), sqlx::Error> {
     sqlx::query(
-        "INSERT OR REPLACE INTO syncs \
+        "INSERT INTO syncs \
          (id, device, name, nas_path, pc_path, mode, paused, revoked, created_at) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) \
+         ON CONFLICT(id) DO UPDATE SET device = excluded.device, name = excluded.name, \
+         nas_path = excluded.nas_path, pc_path = excluded.pc_path, mode = excluded.mode, \
+         paused = excluded.paused, revoked = excluded.revoked, created_at = excluded.created_at",
     )
     .bind(&sync.id)
     .bind(&sync.device)
@@ -171,6 +174,27 @@ pub async fn save_sync(pool: &SqlitePool, sync: &Sync) -> Result<(), sqlx::Error
     .execute(pool)
     .await
     .map(drop)
+}
+
+/// Notes that a sync is aligned now, at most twice a minute.
+pub async fn mark_synced(pool: &SqlitePool, id: &str) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE syncs SET synced_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE id = ? \
+         AND (synced_at IS NULL OR synced_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-30 seconds'))",
+    )
+    .bind(id)
+    .execute(pool)
+    .await
+    .map(drop)
+}
+
+/// When a sync was last aligned, in UTC.
+pub async fn synced_at(pool: &SqlitePool, id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar("SELECT synced_at FROM syncs WHERE id = ?")
+        .bind(id)
+        .fetch_optional(pool)
+        .await
+        .map(Option::flatten)
 }
 
 pub async fn delete_sync(pool: &SqlitePool, id: &str) -> Result<bool, sqlx::Error> {

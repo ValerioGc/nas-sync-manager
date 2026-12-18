@@ -25,8 +25,9 @@ it('shows empty details then file changes, exclusions and conflict choices', asy
     },
   });
   expect(wrapper.text()).toContain('*.tmp');
-  expect(wrapper.text()).toContain('Modificato a.txt');
-  expect(wrapper.text()).toContain('unknown b.txt');
+  const rows = wrapper.findAll('[data-testid="detail_changes"] tbody tr');
+  expect(rows.map((row) => row.findAll('td')[0]?.text())).toEqual(['a.txt', 'b.txt']);
+  expect(rows.map((row) => row.findAll('td')[1]?.text())).toEqual(['Modificato', 'unknown']);
   expect(wrapper.text()).toContain('full');
   await wrapper.get('[data-testid="keep_this_copy.txt"]').trigger('click');
   await wrapper.get('[data-testid="keep_other_copy.txt"]').trigger('click');
@@ -40,5 +41,22 @@ it('shows empty details then file changes, exclusions and conflict choices', asy
   expect(wrapper.emitted('close')).toBeTruthy();
   expect(wrapper.emitted('pause')).toBeTruthy();
   expect(wrapper.emitted('revoke')).toBeTruthy();
+  wrapper.unmount();
+});
+
+it('puts the folder the files leave from first', async () => {
+  const route = () =>
+    wrapper
+      .findAll('[data-testid^="route_"]')
+      .map((end) => end.text())
+      .join(' | ');
+  const wrapper = mount(SyncDetail, {
+    props: { detail, volumes: [{ id: 'disk', name: 'Dati' }], busy: false },
+  });
+  expect(route()).toMatch(/Cartella sincronizzata.*\/home\/Foto \| .*\/Dati\/Foto/);
+  await wrapper.setProps({ detail: { ...detail, sync: { ...detail.sync, mode: 'pc-to-nas' } } });
+  expect(route()).toMatch(/Origine.*Portatile.* \| Destinazione.*NAS/);
+  await wrapper.setProps({ detail: { ...detail, sync: { ...detail.sync, mode: 'nas-to-pc' } } });
+  expect(route()).toMatch(/Origine.*NAS.* \| Destinazione.*Portatile/);
   wrapper.unmount();
 });

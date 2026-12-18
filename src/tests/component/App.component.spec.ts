@@ -36,12 +36,13 @@ afterEach(() => {
 it('loads the list, pauses, opens details and resolves a conflict with confirmation', async () => {
   const wrapper = mount(App);
   await flushPromises();
-  expect(wrapper.text()).toContain('/Dati/Foto');
+  expect(wrapper.text()).toContain('Portatile');
   await wrapper.get('[data-testid="pause_nas-photo"]').trigger('click');
   await flushPromises();
   expect(syncApi.pause).toHaveBeenCalledWith(listed.id, true);
   await wrapper.get('[data-testid="detail_nas-photo"]').trigger('click');
   await flushPromises();
+  expect(wrapper.get('[data-testid="route_nas"]').text()).toContain('/Dati/Foto');
   await wrapper.get('[data-testid="detail_pause"]').trigger('click');
   await flushPromises();
   for (const keep of ['this', 'other'] as const) {

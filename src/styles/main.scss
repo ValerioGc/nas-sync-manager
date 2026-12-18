@@ -9,6 +9,7 @@
 @use '@valeriogc/nas-base-app/styles/_nas-empty-state.scss';
 @use '@valeriogc/nas-base-app/styles/_nas-confirm-dialog.scss';
 @use '@valeriogc/nas-base-app/styles/_nas-scrollbar.scss';
+@use './partials/theme';
 
 .sync_content {
   display: flex;

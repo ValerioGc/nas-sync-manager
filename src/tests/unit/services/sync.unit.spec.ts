@@ -61,6 +61,8 @@ describe('sync API', () => {
     expect(diskPath('missing/Foto', [])).toBe('/missing/Foto');
     expect(formatDate(null, 'it')).toBe('-');
     expect(formatDate('bad', 'it')).toBe('-');
+    expect(formatDate(null, 'it', 'Mai')).toBe('Mai');
+    expect(formatDate('bad', 'it', 'Mai')).toBe('Mai');
     expect(formatDate(0, 'en')).toContain('1970');
   });
 });

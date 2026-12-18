@@ -56,7 +56,6 @@ const { t } = useI18n();
   <SyncList
     v-else-if="section === 'syncs'"
     :syncs="syncs"
-    :volumes="volumes"
     :busy="busy"
     @detail="(id) => emit('detail', id)"
     @pause="(sync) => emit('pause', sync)"

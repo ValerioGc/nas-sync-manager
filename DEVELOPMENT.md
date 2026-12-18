@@ -12,7 +12,9 @@ uses the dependencies of the other NAS apps; it includes no Tauri. Version and i
 - `components/`: the header of the page with the refresh button (`PageHeader`), the content of the
   section (`SectionContent`, loading, lists or details and the NAS device ID), lists of the syncs
   and of the devices, details and settings; the confirmations use `NasConfirmDialog` of the
-  library, the settings `NasModal` and `NasNumberStepper`.
+  library, the settings `NasModal` and `NasNumberStepper`. The details are made of `SyncRoute` (the
+  two folders, the one the files leave from first) and `ChangeTable`. `SyncState` is the coloured
+  state shared with the list.
 - `services/sync.ts`, `types/sync.ts`: relative API `api/...`, types and names of the disks.
 - `service.rs`: pairs, devices, state, folder choices and conflicts; it serializes the mutations
   to avoid overlapping pairs created at the same time. Disk I/O on the blocking pool. A failed
@@ -24,7 +26,8 @@ uses the dependencies of the other NAS apps; it includes no Tauri. Version and i
   dynamic user of the service has none); LAN-only settings already in the first `config.xml`,
   bandwidth limits, folders and the trash excluded from the sync. `failing` in `GET /api/status`
   says the last start failed.
-- `store.rs`, `0001_sync.sql`: SQLite, settings, devices and pairs.
+- `store.rs`, `migrations/`: SQLite, settings, devices and pairs. `synced_at` keeps when a pair was
+  last aligned, noted while it is read and every 30 seconds.
 - `storage.rs`, `trash.rs`: disks granted by the launcher and external versioning for the trash of
   Explorer. Paths cannot leave the folder or the trash through symbolic links.
 - `main.rs`: UI, API, start and the command `--trash <folder> <file>` called by Syncthing.

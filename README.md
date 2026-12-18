@@ -5,11 +5,12 @@ NAS, with Syncthing as a child process inside the sandbox of the app. It works o
 network, without global discovery, relays, NAT traversal, telemetry or automatic updates of the
 engine.
 
-- **Synchronizations**: name, NAS folder with the name of the disk, computer and computer folder,
-  mode, state, progress and last synchronization. Pause, resume and revoke.
-- **Details**: files, bytes, last changes, exclusions present on the NAS and conflict copies. The
-  current file or the copy can be kept; the discarded one goes to the Explorer trash when on,
-  otherwise it is deleted permanently, after confirmation.
+- **Synchronizations**: name, mode, computer, state, progress and last synchronization, which is the
+  last time both sides were aligned. Pause, resume and revoke.
+- **Details**: origin and destination with the name of the disk, files, bytes, a table of the last
+  changes, exclusions present on the NAS and conflict copies. The current file or the copy can be
+  kept; the discarded one goes to the Explorer trash when on, otherwise it is deleted permanently,
+  after confirmation.
 - **Devices**: paired computers, identity, client version, state, last contact and revoke.
 - **Settings**: bandwidth limits, on the LAN too (0 means no limit), and a full scan every 1-1440
   minutes, hourly by default, besides the real-time watching.

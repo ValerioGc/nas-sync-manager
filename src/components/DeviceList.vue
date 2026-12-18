@@ -53,7 +53,7 @@ const { t, locale } = useI18n();
             {{ device.name }}<small class="device_identity">{{ device.id }}</small>
           </td>
           <td>{{ device.online ? t.online : t.offline }}</td>
-          <td>{{ formatDate(device.lastSeen, locale) }}</td>
+          <td>{{ formatDate(device.lastSeen, locale, t.never) }}</td>
           <td>{{ device.clientVersion }}</td>
           <td>{{ device.syncs }}</td>
           <td>

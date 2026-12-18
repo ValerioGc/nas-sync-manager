@@ -2,14 +2,18 @@
 
 import { NasEmptyState } from '@valeriogc/nas-base-app';
 import { useI18n } from '@/i18n';
-import { diskPath, formatDate } from '@/services/sync';
-import type { ListedSync, Volume } from '@/types/sync';
+import { formatDate } from '@/services/sync';
+import type { ListedSync } from '@/types/sync';
+import SyncState from '@/components/SyncState.vue';
 
+import infoIcon from '@/assets/icons/info.svg?url';
+import pauseIcon from '@/assets/icons/pause.svg?url';
+import playIcon from '@/assets/icons/play.svg?url';
+import revokeIcon from '@/assets/icons/revoke.svg?url';
 import syncIcon from '@/assets/icons/sync.svg?url';
 
 interface Props {
   syncs: ListedSync[];
-  volumes: Volume[];
   busy: boolean;
 }
 
@@ -44,60 +48,69 @@ const { t, locale } = useI18n();
     <table>
       <thead>
         <tr>
-          <th>{{ t.name }}</th>
-          <th>{{ t.nasFolder }}</th>
-          <th>{{ t.computer }}</th>
-          <th>{{ t.pcFolder }}</th>
-          <th>{{ t.mode }}</th>
-          <th>{{ t.state }}</th>
-          <th>{{ t.lastSync }}</th>
-          <th>{{ t.actions }}</th>
+          <th scope="col">{{ t.name }}</th>
+          <th scope="col">{{ t.computer }}</th>
+          <th scope="col">{{ t.state }}</th>
+          <th scope="col">{{ t.lastSync }}</th>
+          <th scope="col">{{ t.actions }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="sync in syncs" :key="sync.id" :data-testid="`sync_${sync.id}`">
-          <td>{{ sync.name }}</td>
-          <td>{{ diskPath(sync.nasPath, volumes) }}</td>
-          <td>{{ sync.deviceName }}</td>
-          <td>{{ sync.pcPath }}</td>
-          <td>{{ t.modes[sync.mode] }}</td>
           <td>
-            {{ t.states[sync.state] }}
+            <strong>{{ sync.name }}</strong>
+            <small class="sync_mode">{{ t.modes[sync.mode] }}</small>
+          </td>
+          <td>{{ sync.deviceName }}</td>
+          <td>
+            <SyncState :state="sync.state" />
             <progress
-              v-if="sync.progress !== null"
+              v-if="sync.progress !== null && sync.state !== 'synced'"
               :value="sync.progress"
               max="100"
               :aria-label="t.progress"
             ></progress>
-            <span v-if="sync.error" class="app_error">{{ sync.error }}</span>
+            <span v-if="sync.error" class="app_error sync_error">{{ sync.error }}</span>
           </td>
-
-          <td>{{ formatDate(sync.lastSync, locale) }}</td>
-
+          <td class="sync_time">{{ formatDate(sync.lastSync, locale, t.never) }}</td>
           <td>
-            <div class="app_toolbar">
+            <div class="row_actions">
               <button
-                class="app_button app_button--small"
+                type="button"
+                class="app_button app_button--icon"
+                :aria-label="`${t.details} ${sync.name}`"
+                :title="t.details"
                 :data-testid="`detail_${sync.id}`"
                 @click="emit('detail', sync.id)"
               >
-                {{ t.details }}
+                <img class="app_icon" :src="infoIcon" alt="" aria-hidden="true" />
               </button>
               <button
-                class="app_button app_button--small"
+                type="button"
+                class="app_button app_button--icon"
                 :disabled="busy || sync.revoked"
+                :aria-label="`${sync.paused ? t.resume : t.pause} ${sync.name}`"
+                :title="sync.paused ? t.resume : t.pause"
                 :data-testid="`pause_${sync.id}`"
                 @click="emit('pause', sync)"
               >
-                {{ sync.paused ? t.resume : t.pause }}
+                <img
+                  class="app_icon"
+                  :src="sync.paused ? playIcon : pauseIcon"
+                  alt=""
+                  aria-hidden="true"
+                />
               </button>
               <button
-                class="app_button app_button--small"
+                type="button"
+                class="app_button app_button--icon"
                 :disabled="busy || sync.revoked"
+                :aria-label="`${t.revoke} ${sync.name}`"
+                :title="t.revoke"
                 :data-testid="`revoke_${sync.id}`"
                 @click="emit('revoke', sync.id)"
               >
-                {{ t.revoke }}
+                <img class="app_icon" :src="revokeIcon" alt="" aria-hidden="true" />
               </button>
             </div>
           </td>
@@ -111,18 +124,42 @@ const { t, locale } = useI18n();
 
 th,
 td {
-  padding: $sync_space_small $sync_space;
-  vertical-align: top;
+  padding: 12px $sync_space;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--nas-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.app_toolbar {
-  flex-wrap: nowrap;
+.sync_mode {
+  display: block;
+  color: var(--nas-muted);
+}
+
+.sync_error {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.sync_time {
+  white-space: nowrap;
+}
+
+.row_actions {
+  --app-icon-size: 18px;
+  display: flex;
+  gap: $sync_space_small;
 }
 
 progress {
   display: block;
-  max-width: 100%;
+  width: 100%;
+  max-width: 160px;
+  margin-top: 6px;
   accent-color: var(--nas-accent);
 }
 

@@ -469,6 +469,9 @@ async fn a_revoked_computer_loses_its_syncs_and_syncthing_gets_everything_again(
     bench.syncthing.known.lock().unwrap().stats_folder =
         json!({ id.clone(): { "lastFile": { "at": "0001-01-01T00:00:00Z" } } });
     assert_eq!(bench.service.list(None).await.unwrap()[0].last_sync, None);
+    store::mark_synced(bench.service.pool(), &id).await.unwrap();
+    let aligned = bench.service.list(None).await.unwrap()[0].last_sync.clone();
+    assert!(aligned.is_some_and(|at| at.starts_with("20") && at.ends_with('Z')));
 
     let saved = bench
         .service

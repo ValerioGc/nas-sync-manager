@@ -2,6 +2,12 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.3]
+
+### Added
+
+- Enhance sync detail view with changes table and route display.
+
 ## [0.9.2]
 
 ### Changed

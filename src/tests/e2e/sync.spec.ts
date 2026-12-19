@@ -62,7 +62,19 @@ test('manages a real backend sync, resolves a conflict, and retains NAS files on
   });
   expect(second.ok()).toBe(true);
   await page.getByTestId('nav_devices').click();
-  await expect(page.getByRole('table')).toContainText('Portatile');
+  const row = page.getByRole('row').filter({ hasText: 'Portatile' });
+  await expect(row).toBeVisible();
+  const lines = await row
+    .getByRole('cell')
+    .filter({ hasText: /linea|2026|0\.1\.0/ })
+    .evaluateAll((cells) =>
+      cells.map((cell) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.bottom / 8))).size;
+      }),
+    );
+  expect(Math.max(...lines)).toBeLessThanOrEqual(2);
   await page.getByTestId(`device_revoke_${pc}`).click();
   await page.getByTestId('confirm_action').click();
   await expect(page.getByTestId('device_empty')).toBeVisible();

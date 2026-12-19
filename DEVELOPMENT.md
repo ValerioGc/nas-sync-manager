@@ -13,8 +13,8 @@ uses the dependencies of the other NAS apps; it includes no Tauri. Version and i
   section (`SectionContent`, loading, lists or details and the NAS device ID), lists of the syncs
   and of the devices, details and settings; the confirmations use `NasConfirmDialog` of the
   library, the settings `NasModal` and `NasNumberStepper`. The details are made of `SyncRoute` (the
-  two folders, the one the files leave from first) and `ChangeTable`. `SyncState` is the coloured
-  state shared with the list.
+  two folders, the one the files leave from first) and `ChangeTable`. `SyncState` is the state of
+  a sync shared with the list, drawn by `StateBadge` like the one of a device.
 - `services/sync.ts`, `types/sync.ts`: relative API `api/...`, types and names of the disks.
 - `service.rs`: pairs, devices, state, folder choices and conflicts; it serializes the mutations
   to avoid overlapping pairs created at the same time. Disk I/O on the blocking pool. A failed

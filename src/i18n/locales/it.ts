@@ -33,8 +33,8 @@ export const it = {
   deleteRecord: 'Elimina',
   online: 'In linea',
   offline: 'Non in linea',
-  lastSeen: 'Ultimo contatto',
-  version: 'Versione del client',
+  lastSeen: 'Ultimo collegamento',
+  version: 'Versione',
   identity: 'ID dispositivo del NAS',
   intro:
     'Cartelle tenute allineate tra il NAS e i computer della rete locale. Le sincronizzazioni si creano dal client installato sul computer e da qui si controllano, si sospendono e si revocano.',

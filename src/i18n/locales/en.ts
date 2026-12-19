@@ -33,8 +33,8 @@ export const en = {
   deleteRecord: 'Delete',
   online: 'Online',
   offline: 'Offline',
-  lastSeen: 'Last seen',
-  version: 'Client version',
+  lastSeen: 'Last connection',
+  version: 'Version',
   identity: 'NAS device ID',
   intro:
     'Folders kept aligned between the NAS and the computers of the local network. Synchronizations are created from the client installed on the computer, and here they are checked, paused and revoked.',

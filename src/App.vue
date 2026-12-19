@@ -294,6 +294,7 @@ onUnmounted(() => {
 <style scoped lang="scss">
 
 .settings_item {
+  justify-content: center;
   margin-top: auto;
 }
 

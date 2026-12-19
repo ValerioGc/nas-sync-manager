@@ -27,7 +27,11 @@ uses the dependencies of the other NAS apps; it includes no Tauri. Version and i
   bandwidth limits, folders and the trash excluded from the sync. `failing` in `GET /api/status`
   says the last start failed.
 - `store.rs`, `migrations/`: SQLite, settings, devices and pairs. `synced_at` keeps when a pair was
-  last aligned, noted while it is read and every 30 seconds.
+  last aligned, noted while it is read and every 30 seconds. `files` holds the paths each pair
+  already has and `changes` its latest 100 changes. Syncthing reports every written file as
+  `modified`, so a file is `added` when its path is not in `files`. The disk events are read every 2
+  seconds. When some were missed, and for the pairs older than these tables, the paths are read
+  again from Syncthing.
 - `storage.rs`, `trash.rs`: disks granted by the launcher and external versioning for the trash of
   Explorer. Paths cannot leave the folder or the trash through symbolic links.
 - `main.rs`: UI, API, start and the command `--trash <folder> <file>` called by Syncthing.
@@ -36,7 +40,8 @@ uses the dependencies of the other NAS apps; it includes no Tauri. Version and i
 
 API of the page: `GET /api/status`, `/api/volumes`, `/api/syncs`, `/api/syncs/{id}`,
 `POST /api/syncs/{id}/pause`, `/resume`, `/revoke`, `/conflicts` (body `{ path, keep }`, `keep` is
-`this` or `other`); `GET /api/devices`, `DELETE /api/devices/{id}`; `GET` and `PUT /api/settings`
+`this` or `other`), `DELETE /api/syncs/{id}` for the record of a revoked pair (409 while it is
+active); `GET /api/devices`, `DELETE /api/devices/{id}`; `GET` and `PUT /api/settings`
 (`maxSendKbps`, `maxRecvKbps`, `rescanMinutes`).
 
 Client API, reached by NAS Sync through the gateway: `POST /api/client/pair` (`deviceId`, `name`,

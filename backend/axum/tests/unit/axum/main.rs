@@ -283,15 +283,7 @@ async fn routes_pair_a_computer_and_manage_its_sync_until_revocation() {
         "revoked"
     );
     assert_eq!(
-        server
-            .call(
-                "DELETE",
-                &format!("/api/client/syncs/{id}"),
-                Some(PC_ID),
-                Value::Null
-            )
-            .await
-            .0,
+        server.call("DELETE", &detail, None, Value::Null).await.0,
         204
     );
     assert_eq!(server.call("GET", &detail, None, Value::Null).await.0, 404);

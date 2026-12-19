@@ -38,6 +38,8 @@ const confirmTitle = computed(() => {
   switch (pending.value?.kind) {
     case 'device':
       return t.value.revokeDeviceTitle;
+    case 'record':
+      return t.value.deleteRecordTitle;
     case 'conflict':
       return t.value.conflictTitle;
     default:
@@ -49,6 +51,8 @@ const confirmMessage = computed(() => {
   switch (pending.value?.kind) {
     case 'device':
       return t.value.revokeDeviceMessage;
+    case 'record':
+      return t.value.deleteRecordMessage;
     case 'conflict':
       return t.value.conflictMessage;
     default:
@@ -60,7 +64,7 @@ const confirmAction = computed(() => {
   if (pending.value?.kind === 'conflict') {
     return pending.value.keep === 'this' ? t.value.keepThis : t.value.keepOther;
   }
-  return t.value.revoke;
+  return pending.value?.kind === 'record' ? t.value.deleteRecord : t.value.revoke;
 });
 
 const sections = computed<NasCategory<Section>[]>(() => [
@@ -126,6 +130,10 @@ async function refresh() {
 
 function navigate(value: Section) {
   section.value = value;
+  closeDetail();
+}
+
+function closeDetail() {
   selected.value = null;
   detail.value = null;
 }
@@ -167,10 +175,12 @@ async function confirm() {
   await run(async () => {
     if (value.kind === 'sync') {
       await syncApi.revoke(value.id);
+    } else if (value.kind === 'record') {
+      await syncApi.deleteRecord(value.id);
+      closeDetail();
     } else if (value.kind === 'device') {
       await syncApi.revokeDevice(value.id);
-      selected.value = null;
-      detail.value = null;
+      closeDetail();
     } else if (value.path && value.keep) {
       await syncApi.resolve(value.id, value.path, value.keep);
     }
@@ -256,10 +266,7 @@ onUnmounted(() => {
       :volumes="volumes"
       :busy="busy"
       :device-id="status?.deviceId ?? null"
-      @close="
-        selected = null;
-        detail = null;
-      "
+      @close="closeDetail"
       @detail="showDetail"
       @pause="pause"
       @request="(action) => (pending = action)"

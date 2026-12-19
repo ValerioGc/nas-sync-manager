@@ -78,7 +78,7 @@ export interface SyncDetail {
 export type Section = 'syncs' | 'devices';
 
 export interface PendingAction {
-  kind: 'sync' | 'device' | 'conflict';
+  kind: 'sync' | 'record' | 'device' | 'conflict';
   id: string;
   path?: string;
   keep?: 'this' | 'other';

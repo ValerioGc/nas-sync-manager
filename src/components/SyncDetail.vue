@@ -9,6 +9,7 @@ import SyncRoute from '@/components/SyncRoute.vue';
 import SyncState from '@/components/SyncState.vue';
 
 import backIcon from '@/assets/icons/arrow-left.svg?url';
+import deleteIcon from '@/assets/icons/delete.svg?url';
 import pauseIcon from '@/assets/icons/pause.svg?url';
 import playIcon from '@/assets/icons/play.svg?url';
 import revokeIcon from '@/assets/icons/revoke.svg?url';
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   close: [];
   pause: [];
   revoke: [];
+  delete: [];
   resolve: [path: string, keep: 'this' | 'other'];
 }>();
 
@@ -64,9 +66,21 @@ const { t, locale } = useI18n();
           {{ detail.sync.paused ? t.resume : t.pause }}
         </button>
         <button
+          v-if="detail.sync.revoked"
           type="button"
-          class="app_button revoke_button"
-          :disabled="busy || detail.sync.revoked"
+          class="app_button danger_button"
+          :disabled="busy"
+          data-testid="detail_delete"
+          @click="emit('delete')"
+        >
+          <img class="app_icon" :src="deleteIcon" alt="" aria-hidden="true" />
+          {{ t.deleteRecord }}
+        </button>
+        <button
+          v-else
+          type="button"
+          class="app_button danger_button"
+          :disabled="busy"
           data-testid="detail_revoke"
           @click="emit('revoke')"
         >
@@ -188,7 +202,7 @@ const { t, locale } = useI18n();
   margin-left: auto;
 }
 
-.revoke_button:hover:not(:disabled) {
+.danger_button:hover:not(:disabled) {
   border-color: var(--tone-error);
   background: color-mix(in srgb, var(--tone-error) 14%, var(--nas-surface));
 }

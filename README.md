@@ -6,9 +6,10 @@ network, without global discovery, relays, NAT traversal, telemetry or automatic
 engine.
 
 - **Synchronizations**: name, mode, computer, state, progress and last synchronization, which is the
-  last time both sides were aligned. Pause, resume and revoke.
+  last time both sides were aligned. Pause, resume and revoke. A revoked one can be deleted from the
+  list.
 - **Details**: origin and destination with the name of the disk, files, bytes, a table of the last
-  changes, exclusions present on the NAS and conflict copies. The current file or the copy can be
+  changes (added, modified or deleted files), exclusions present on the NAS and conflict copies. The current file or the copy can be
   kept; the discarded one goes to the Explorer trash when on, otherwise it is deleted permanently,
   after confirmation.
 - **Devices**: paired computers, identity, client version, state, last contact and revoke.
@@ -16,7 +17,8 @@ engine.
   minutes, hourly by default, besides the real-time watching.
 
 Pairs are created and edited from the API of the client. The revocation of a pair stays visible to
-the client until it removes it; that of a computer removes all its pairs. The files on the NAS
+the client until its record is deleted, from the page or from the client; that of a computer removes
+all its pairs. The files on the NAS
 stay. Sync folders cannot overlap; a revoked folder can be paired again. The trash, the NAS
 metadata and the temporary files of a backup (`.nas-backup-*`) are excluded from the sync, even when
 a whole disk is chosen. What the sync deletes or replaces on the NAS goes to the trash of the disk,

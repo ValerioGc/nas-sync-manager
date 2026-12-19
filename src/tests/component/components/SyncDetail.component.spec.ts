@@ -41,6 +41,10 @@ it('shows empty details then file changes, exclusions and conflict choices', asy
   expect(wrapper.emitted('close')).toBeTruthy();
   expect(wrapper.emitted('pause')).toBeTruthy();
   expect(wrapper.emitted('revoke')).toBeTruthy();
+  await wrapper.setProps({ detail: { ...detail, sync: { ...detail.sync, revoked: true } } });
+  expect(wrapper.find('[data-testid="detail_revoke"]').exists()).toBe(false);
+  await wrapper.get('[data-testid="detail_delete"]').trigger('click');
+  expect(wrapper.emitted('delete')).toHaveLength(1);
   wrapper.unmount();
 });
 

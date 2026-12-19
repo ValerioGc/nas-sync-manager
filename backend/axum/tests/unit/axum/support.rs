@@ -198,6 +198,7 @@ pub struct Known {
     pub stats_device: Value,
     pub stats_folder: Value,
     pub events: Value,
+    pub files: Map<String, Value>,
     pub ignores: Vec<String>,
     pub ignores_error: String,
     pub refuse: Vec<String>,
@@ -265,7 +266,25 @@ fn fake_syncthing_answer(known: &Mutex<Known>, line: &str, body: &Value) -> (u16
         }
         ("GET", "/rest/stats/device") => (200, known.stats_device.clone()),
         ("GET", "/rest/stats/folder") => (200, known.stats_folder.clone()),
-        ("GET", "/rest/events/disk") => (200, known.events.clone()),
+        ("GET", "/rest/events/disk") => {
+            let since = query
+                .split('&')
+                .find_map(|pair| pair.strip_prefix("since="))
+                .and_then(|since| since.parse().ok())
+                .unwrap_or(0);
+            let events = known.events.as_array().cloned().unwrap_or_default();
+            (
+                200,
+                events
+                    .into_iter()
+                    .filter(|event| event["id"].as_u64() > Some(since))
+                    .collect(),
+            )
+        }
+        ("GET", "/rest/db/browse") => match known.files.get(&folder) {
+            Some(files) => (200, files.clone()),
+            None => (404, json!("no such folder")),
+        },
         ("GET", "/rest/db/ignores") => (
             200,
             json!({ "ignore": if known.ignores.is_empty() { Value::Null } else { json!(known.ignores) }, "error": known.ignores_error }),

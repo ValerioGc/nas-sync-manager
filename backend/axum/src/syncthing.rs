@@ -467,31 +467,32 @@ impl Syncthing {
         )
     }
 
-    /// The 20 most recent disk changes of a folder, newest first.
-    pub async fn changes(&self, folder: &str) -> Vec<Value> {
+    /// Disk events after `since`, oldest first. Syncthing keeps only the latest thousand.
+    pub async fn disk_events(&self, since: u64) -> Result<Vec<Value>, String> {
         let events = self
-            .get("/rest/events/disk?since=0&timeout=0&limit=200")
-            .await
-            .unwrap_or(Value::Null);
-        let mut changes: Vec<Value> = events
-            .as_array()
-            .map(|events| {
-                events
-                    .iter()
-                    .filter(|event| event["data"]["folder"] == folder)
-                    .map(|event| {
-                        json!({
-                            "time": event["time"],
-                            "action": event["data"]["action"],
-                            "path": event["data"]["path"],
-                        })
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        changes.reverse();
-        changes.truncate(20);
-        changes
+            .get(&format!("/rest/events/disk?since={since}&timeout=0"))
+            .await?;
+        Ok(events.as_array().cloned().unwrap_or_default())
+    }
+
+    /// Paths of the files a folder has.
+    pub async fn files(&self, folder: &str) -> Result<Vec<String>, String> {
+        let tree = self
+            .get(&format!("/rest/db/browse?folder={folder}"))
+            .await?;
+        let mut files = Vec::new();
+        let mut pending = vec![(String::new(), &tree)];
+        while let Some((parent, entries)) = pending.pop() {
+            for entry in entries.as_array().into_iter().flatten() {
+                let path = format!("{parent}{}", entry["name"].as_str().unwrap_or_default());
+                if entry["type"] == "FILE_INFO_TYPE_FILE" {
+                    files.push(path);
+                } else {
+                    pending.push((format!("{path}/"), &entry["children"]));
+                }
+            }
+        }
+        Ok(files)
     }
 
     /// Ignore patterns of a folder, read from its `.stignore`.

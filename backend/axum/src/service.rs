@@ -2,13 +2,13 @@
 //!
 //! Syncs are created and edited only by the client of their computer through `/api/client/...`.
 //! The NAS UI can pause, resume and revoke them. A revoked sync is removed from Syncthing but kept
-//! in the database until the client deletes it, so the client can report the revocation. Revoking
-//! a computer removes all its syncs. Files on the NAS are never deleted.
+//! in the database until the client or the NAS UI deletes it, so the client can report the
+//! revocation. Revoking a computer removes all its syncs. Files on the NAS are never deleted.
 
 use crate::{
     launcher::Launcher,
     storage::{self, Storage},
-    store::{self, Device, Settings, Sync},
+    store::{self, Change, Device, Settings, Sync},
     syncthing::{self, Folder, Syncthing},
 };
 use axum::{
@@ -32,6 +32,9 @@ const MODES: [&str; 3] = ["two-way", "pc-to-nas", "nas-to-pc"];
 const FOLDER_PREFIX: &str = "nas-";
 const MARKER: &str = ".sync-conflict-";
 const MAX_CONFLICTS: usize = 200;
+const CHANGES_EVERY: Duration = Duration::from_secs(2);
+
+const CHANGES_SHOWN: i64 = 20;
 
 const CONFLICTS_FRESH: Duration = Duration::from_secs(60);
 
@@ -612,7 +615,7 @@ impl Service {
         let conflicts = self.conflicts_of(&sync).await;
         Ok(json!({
             "sync": listed,
-            "changes": if running { self.syncthing.changes(&sync.id).await } else { Vec::new() },
+            "changes": store::changes(&self.pool, &sync.id, CHANGES_SHOWN).await?,
             "ignores": if running { self.syncthing.ignores(&sync.id).await } else { Vec::new() },
             "conflicts": conflicts,
         }))
@@ -668,6 +671,66 @@ impl Service {
         store::save_sync(&self.pool, &sync).await?;
         self.declare().await;
         Ok(())
+    }
+
+    /// Deletes the record of a revoked sync. An active one has to be revoked first.
+    pub async fn delete_record(&self, id: &str) -> Result<(), Failure> {
+        let _guard = self.mutations.lock().await;
+        if !self.known(id).await?.revoked {
+            return Err(Failure::new(
+                StatusCode::CONFLICT,
+                "The sync has to be revoked first.",
+            ));
+        }
+        store::delete_sync(&self.pool, id).await?;
+        Ok(())
+    }
+
+    /// Records the disk events after `since` and returns the last one read. After a gap in the
+    /// events the files of the syncs are read again, once the events are complete.
+    pub async fn record_changes(&self, since: u64) -> Result<u64, Failure> {
+        let events = self
+            .syncthing
+            .disk_events(since)
+            .await
+            .map_err(Failure::unavailable)?;
+        let ids = || events.iter().filter_map(|event| event["id"].as_u64());
+        let missed = ids().min().is_some_and(|first| first > since + 1);
+        if !missed {
+            for id in store::syncs_to_learn(&self.pool).await? {
+                if let Ok(files) = self.syncthing.files(&id).await {
+                    store::learn_files(&self.pool, &id, &files).await?;
+                }
+            }
+        }
+        let changes: Vec<Change> = events.iter().filter_map(change_of).collect();
+        if !changes.is_empty() {
+            store::record_changes(&self.pool, &changes).await?;
+        }
+        if missed {
+            store::forget_files_known(&self.pool).await?;
+        }
+        Ok(ids().max().unwrap_or(since))
+    }
+
+    /// Follows the disk events of Syncthing for the whole life of the app.
+    pub async fn follow_changes(&self) {
+        let (mut since, mut starts) = (0, 0);
+        loop {
+            if self.syncthing.is_running() {
+                if starts != self.syncthing.starts() {
+                    starts = self.syncthing.starts();
+                    since = 0;
+                }
+                match self.record_changes(since).await {
+                    Ok(last) => since = last,
+                    Err(failure) => {
+                        eprintln!("<4>the changes were not read: {}", failure.message)
+                    }
+                }
+            }
+            tokio::time::sleep(CHANGES_EVERY).await;
+        }
     }
 
     /// Paired computers with connection state, last contact and number of syncs.
@@ -958,6 +1021,19 @@ impl Service {
         self.declare().await;
         Ok(())
     }
+}
+
+/// The change of a file in a disk event, or nothing for folders and links.
+fn change_of(event: &Value) -> Option<Change> {
+    let data = &event["data"];
+    let action = data["action"].as_str()?;
+    (data["type"] == "file" && matches!(action, "added" | "modified" | "deleted")).then_some(())?;
+    Some(Change {
+        sync: data["folder"].as_str()?.to_owned(),
+        path: data["path"].as_str()?.to_owned(),
+        action: action.to_owned(),
+        time: event["time"].as_str()?.to_owned(),
+    })
 }
 
 fn removed(result: Result<(), String>) -> Result<(), Failure> {

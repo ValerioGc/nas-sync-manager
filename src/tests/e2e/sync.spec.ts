@@ -30,8 +30,12 @@ test('manages a real backend sync, resolves a conflict, and retains NAS files on
   await expect(page.getByTestId(`sync_${id}`)).toContainText('Sincronizzato');
   await page.getByTestId(`detail_${id}`).click();
   await expect(page.getByTestId('sync_detail')).toContainText('*.tmp');
-  await expect(page.getByTestId('detail_changes')).toContainText('a.txt');
-  await expect(page.getByTestId('detail_changes')).toContainText('Modificato');
+  const changes = page.getByTestId('detail_changes').locator('tbody tr');
+  await expect(changes).toContainText([
+    /b\.txt\s*Aggiunto/,
+    /a\.txt\s*Modificato/,
+    /a\.txt\s*Aggiunto/,
+  ]);
   await expect(page.getByTestId('route_computer')).toContainText('/home/Foto');
   await expect(page.getByTestId('sync_detail')).not.toContainText('Mai');
   await page.screenshot({ path: testInfo.outputPath('sync-detail.png'), fullPage: true });
@@ -47,6 +51,11 @@ test('manages a real backend sync, resolves a conflict, and retains NAS files on
   await page.getByTestId('confirm_action').click();
   await expect(page.getByTestId(`sync_${id}`)).toContainText('Revocata');
   await expect(page.getByTestId(`pause_${id}`)).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath('sync-revoked.png'), fullPage: true });
+  await page.getByTestId(`delete_${id}`).click();
+  await expect(page.getByRole('dialog')).toContainText('restano invariati');
+  await page.getByTestId('confirm_action').click();
+  await expect(page.getByTestId('sync_empty')).toBeVisible();
   const second = await request.post('/api/client/syncs', {
     headers: { 'x-nas-client': pc },
     data: { name: 'Foto nuove', nasPath: 'Foto', pcPath: '/home/Foto', mode: 'pc-to-nas' },

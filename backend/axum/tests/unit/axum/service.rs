@@ -851,3 +851,124 @@ async fn failed_saved_settings_are_retried_after_the_engine_was_already_configur
     .unwrap();
     follower.abort();
 }
+
+fn disk_event(number: u64, sync: &str, action: &str, path: &str) -> Value {
+    json!({ "id": number, "time": format!("t{number}"),
+            "data": { "folder": sync, "type": "file", "action": action, "path": path } })
+}
+
+async fn actions(bench: &Bench, id: &str) -> Vec<(String, String)> {
+    store::changes(bench.service.pool(), id, 100)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|change| (change.path, change.action))
+        .collect()
+}
+
+fn said(changes: &[(&str, &str)]) -> Vec<(String, String)> {
+    changes
+        .iter()
+        .map(|(path, action)| ((*path).to_owned(), (*action).to_owned()))
+        .collect()
+}
+
+#[tokio::test]
+async fn a_file_is_added_the_first_time_and_modified_afterwards() {
+    let bench = Bench::new().await;
+    let device = bench.paired().await;
+    let id = bench.created(&device, "Foto", "two-way").await.sync.id;
+    let mut folder = disk_event(3, &id, "modified", "2026");
+    folder["data"]["type"] = json!("dir");
+    bench.syncthing.known.lock().unwrap().events = json!([
+        disk_event(1, &id, "modified", "a.jpg"),
+        disk_event(2, "unknown", "modified", "a.jpg"),
+        folder,
+        disk_event(4, &id, "modified", "a.jpg"),
+        disk_event(5, &id, "deleted", "a.jpg"),
+        disk_event(6, &id, "modified", "a.jpg"),
+    ]);
+    assert_eq!(bench.service.record_changes(0).await.unwrap(), 6);
+    assert_eq!(bench.service.record_changes(6).await.unwrap(), 6);
+    assert_eq!(
+        actions(&bench, &id).await,
+        said(&[
+            ("a.jpg", "added"),
+            ("a.jpg", "deleted"),
+            ("a.jpg", "modified"),
+            ("a.jpg", "added"),
+        ])
+    );
+    let detail = bench.service.detail(&id).await.unwrap();
+    assert_eq!(
+        detail["changes"][0],
+        json!({ "path": "a.jpg", "action": "added", "time": "t6" })
+    );
+}
+
+#[tokio::test]
+async fn the_files_a_sync_already_had_are_learned_and_read_again_after_a_gap() {
+    let bench = Bench::new().await;
+    let device = bench.paired().await;
+    let id = bench.created(&device, "Foto", "two-way").await.sync.id;
+    store::forget_files_known(bench.service.pool())
+        .await
+        .unwrap();
+    let file = |name: &str| json!({ "name": name, "type": "FILE_INFO_TYPE_FILE" });
+    let know = |files: Value, events: Value| {
+        let mut known = bench.syncthing.known.lock().unwrap();
+        known.files.insert(id.clone(), files);
+        known.events = events;
+    };
+    know(json!([file("old.jpg")]), json!([]));
+    bench.service.record_changes(0).await.unwrap();
+    assert!(store::syncs_to_learn(bench.service.pool())
+        .await
+        .unwrap()
+        .is_empty());
+
+    know(
+        json!([file("old.jpg"), file("missed.jpg")]),
+        json!([disk_event(9, &id, "modified", "old.jpg")]),
+    );
+    assert_eq!(bench.service.record_changes(1).await.unwrap(), 9);
+    bench.service.record_changes(9).await.unwrap();
+    know(
+        json!([]),
+        json!([disk_event(10, &id, "modified", "missed.jpg")]),
+    );
+    bench.service.record_changes(9).await.unwrap();
+    assert_eq!(
+        actions(&bench, &id).await,
+        said(&[("missed.jpg", "modified"), ("old.jpg", "modified")])
+    );
+
+    let many: Vec<Value> = (11..131)
+        .map(|number| disk_event(number, &id, "modified", &format!("{number}.jpg")))
+        .collect();
+    know(json!([]), Value::Array(many));
+    bench.service.record_changes(10).await.unwrap();
+    assert_eq!(actions(&bench, &id).await.len(), 100);
+}
+
+#[tokio::test]
+async fn only_the_record_of_a_revoked_sync_is_deleted() {
+    let bench = Bench::new().await;
+    let device = bench.paired().await;
+    let id = bench.created(&device, "Foto", "two-way").await.sync.id;
+    bench.syncthing.known.lock().unwrap().events = json!([disk_event(1, &id, "modified", "a.jpg")]);
+    bench.service.record_changes(0).await.unwrap();
+    assert_eq!(
+        bench.service.delete_record(&id).await.unwrap_err().status,
+        StatusCode::CONFLICT
+    );
+    bench.service.revoke(&id).await.unwrap();
+    bench.service.delete_record(&id).await.unwrap();
+    assert!(bench.service.list(None).await.unwrap().is_empty());
+    assert!(actions(&bench, &id).await.is_empty());
+    assert!(bench.scratch.path().join("disk/Foto").is_dir());
+    assert_eq!(
+        bench.service.delete_record(&id).await.unwrap_err().status,
+        StatusCode::NOT_FOUND
+    );
+}

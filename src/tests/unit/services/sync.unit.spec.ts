@@ -17,6 +17,7 @@ describe('sync API', () => {
     await syncApi.resolve('a/b', 'Foto/a.txt', 'other');
     await syncApi.settings();
     await syncApi.saveSettings({ maxSendKbps: 10, maxRecvKbps: 20, rescanMinutes: 60 });
+    await syncApi.deleteRecord('a/b');
     expect(fetcher.mock.calls.map((call) => call[0])).toEqual([
       'api/status',
       'api/syncs',
@@ -30,7 +31,9 @@ describe('sync API', () => {
       'api/syncs/a%2Fb/conflicts',
       'api/settings',
       'api/settings',
+      'api/syncs/a%2Fb',
     ]);
+    expect(fetcher.mock.calls[12]?.[1]).toMatchObject({ method: 'DELETE' });
     expect(fetcher.mock.calls[9]?.[1]).toMatchObject({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

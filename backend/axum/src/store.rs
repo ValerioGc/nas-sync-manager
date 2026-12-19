@@ -152,12 +152,13 @@ pub async fn sync(pool: &SqlitePool, id: &str) -> Result<Option<Sync>, sqlx::Err
     .await
 }
 
-/// Inserts a new sync or updates an existing one, keeping its last alignment.
+/// Inserts a new sync, which starts without files, or updates an existing one. The last alignment
+/// and what is known of its files are kept.
 pub async fn save_sync(pool: &SqlitePool, sync: &Sync) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO syncs \
-         (id, device, name, nas_path, pc_path, mode, paused, revoked, created_at) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) \
+         (id, device, name, nas_path, pc_path, mode, paused, revoked, created_at, files_known) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1) \
          ON CONFLICT(id) DO UPDATE SET device = excluded.device, name = excluded.name, \
          nas_path = excluded.nas_path, pc_path = excluded.pc_path, mode = excluded.mode, \
          paused = excluded.paused, revoked = excluded.revoked, created_at = excluded.created_at",
@@ -195,6 +196,119 @@ pub async fn synced_at(pool: &SqlitePool, id: &str) -> Result<Option<String>, sq
         .fetch_optional(pool)
         .await
         .map(Option::flatten)
+}
+
+/// A file that Syncthing wrote or deleted in the folder of a sync.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq, sqlx::FromRow)]
+pub struct Change {
+    #[serde(skip)]
+    pub sync: String,
+    pub path: String,
+    /// `added`, `modified` or `deleted`.
+    pub action: String,
+    pub time: String,
+}
+
+const CHANGES_KEPT: i64 = 100;
+
+/// Active syncs whose files are not all known.
+pub async fn syncs_to_learn(pool: &SqlitePool) -> Result<Vec<String>, sqlx::Error> {
+    sqlx::query_scalar("SELECT id FROM syncs WHERE files_known = 0 AND revoked = 0")
+        .fetch_all(pool)
+        .await
+}
+
+/// Notes the files a sync has.
+pub async fn learn_files(pool: &SqlitePool, id: &str, paths: &[String]) -> Result<(), sqlx::Error> {
+    let mut transaction = pool.begin().await?;
+    if sqlx::query("UPDATE syncs SET files_known = 1 WHERE id = ?")
+        .bind(id)
+        .execute(&mut *transaction)
+        .await?
+        .rows_affected()
+        > 0
+    {
+        for path in paths {
+            sqlx::query("INSERT OR IGNORE INTO files (sync, path) VALUES (?, ?)")
+                .bind(id)
+                .bind(path)
+                .execute(&mut *transaction)
+                .await?;
+        }
+    }
+    transaction.commit().await
+}
+
+/// The files of every sync have to be read again, after some changes were missed.
+pub async fn forget_files_known(pool: &SqlitePool) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE syncs SET files_known = 0")
+        .execute(pool)
+        .await
+        .map(drop)
+}
+
+/// Records changes, oldest first. A written file is `added` when the sync did not have it.
+pub async fn record_changes(pool: &SqlitePool, changes: &[Change]) -> Result<(), sqlx::Error> {
+    let mut transaction = pool.begin().await?;
+    for change in changes {
+        let known: Option<i64> = sqlx::query_scalar("SELECT 1 FROM syncs WHERE id = ?")
+            .bind(&change.sync)
+            .fetch_optional(&mut *transaction)
+            .await?;
+        if known.is_none() {
+            continue;
+        }
+        let action = if change.action == "deleted" {
+            sqlx::query("DELETE FROM files WHERE sync = ? AND path = ?")
+                .bind(&change.sync)
+                .bind(&change.path)
+                .execute(&mut *transaction)
+                .await?;
+            "deleted"
+        } else if sqlx::query("INSERT OR IGNORE INTO files (sync, path) VALUES (?, ?)")
+            .bind(&change.sync)
+            .bind(&change.path)
+            .execute(&mut *transaction)
+            .await?
+            .rows_affected()
+            > 0
+        {
+            "added"
+        } else {
+            "modified"
+        };
+        sqlx::query("INSERT INTO changes (sync, path, action, time) VALUES (?, ?, ?, ?)")
+            .bind(&change.sync)
+            .bind(&change.path)
+            .bind(action)
+            .bind(&change.time)
+            .execute(&mut *transaction)
+            .await?;
+    }
+    let touched: std::collections::BTreeSet<&str> =
+        changes.iter().map(|change| change.sync.as_str()).collect();
+    for id in touched {
+        sqlx::query(
+            "DELETE FROM changes WHERE sync = ?1 AND id <= \
+             (SELECT id FROM changes WHERE sync = ?1 ORDER BY id DESC LIMIT 1 OFFSET ?2)",
+        )
+        .bind(id)
+        .bind(CHANGES_KEPT)
+        .execute(&mut *transaction)
+        .await?;
+    }
+    transaction.commit().await
+}
+
+/// The latest changes of a sync, newest first.
+pub async fn changes(pool: &SqlitePool, id: &str, count: i64) -> Result<Vec<Change>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT sync, path, action, time FROM changes WHERE sync = ? ORDER BY id DESC LIMIT ?",
+    )
+    .bind(id)
+    .bind(count)
+    .fetch_all(pool)
+    .await
 }
 
 pub async fn delete_sync(pool: &SqlitePool, id: &str) -> Result<bool, sqlx::Error> {

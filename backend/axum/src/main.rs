@@ -74,6 +74,14 @@ async fn revoke(
     Ok(StatusCode::NO_CONTENT)
 }
 
+async fn delete_record(
+    State(state): State<AppState>,
+    Param(id): Param<String>,
+) -> Result<StatusCode, Failure> {
+    state.service.delete_record(&id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Resolve {
@@ -323,6 +331,10 @@ async fn run(
         let service = Arc::clone(&service);
         async move { service.follow().await }
     });
+    let changes = tokio::spawn({
+        let service = Arc::clone(&service);
+        async move { service.follow_changes().await }
+    });
     let declarations = tokio::spawn({
         let service = Arc::clone(&service);
         async move {
@@ -341,6 +353,7 @@ async fn run(
         .await;
     supervisor.abort();
     follower.abort();
+    changes.abort();
     declarations.abort();
     if let Err(error) = tokio::fs::remove_file(&path).await {
         eprintln!("unable to remove the socket ({error})");
@@ -354,7 +367,7 @@ fn router(state: AppState) -> Router {
         .route("/health", get(health))
         .route("/api/status", get(status))
         .route("/api/syncs", get(syncs))
-        .route("/api/syncs/{id}", get(sync_detail))
+        .route("/api/syncs/{id}", get(sync_detail).delete(delete_record))
         .route("/api/syncs/{id}/pause", post(pause))
         .route("/api/syncs/{id}/resume", post(resume))
         .route("/api/syncs/{id}/revoke", post(revoke))

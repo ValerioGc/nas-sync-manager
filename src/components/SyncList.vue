@@ -6,6 +6,7 @@ import { formatDate } from '@/services/sync';
 import type { ListedSync } from '@/types/sync';
 import SyncState from '@/components/SyncState.vue';
 
+import deleteIcon from '@/assets/icons/delete.svg?url';
 import infoIcon from '@/assets/icons/info.svg?url';
 import pauseIcon from '@/assets/icons/pause.svg?url';
 import playIcon from '@/assets/icons/play.svg?url';
@@ -23,6 +24,7 @@ const emit = defineEmits<{
   detail: [id: string];
   pause: [sync: ListedSync];
   revoke: [id: string];
+  delete: [id: string];
 }>();
 
 const { t, locale } = useI18n();
@@ -102,9 +104,22 @@ const { t, locale } = useI18n();
                 />
               </button>
               <button
+                v-if="sync.revoked"
                 type="button"
                 class="app_button app_button--icon"
-                :disabled="busy || sync.revoked"
+                :disabled="busy"
+                :aria-label="`${t.deleteRecord} ${sync.name}`"
+                :title="t.deleteRecord"
+                :data-testid="`delete_${sync.id}`"
+                @click="emit('delete', sync.id)"
+              >
+                <img class="app_icon" :src="deleteIcon" alt="" aria-hidden="true" />
+              </button>
+              <button
+                v-else
+                type="button"
+                class="app_button app_button--icon"
+                :disabled="busy"
                 :aria-label="`${t.revoke} ${sync.name}`"
                 :title="t.revoke"
                 :data-testid="`revoke_${sync.id}`"

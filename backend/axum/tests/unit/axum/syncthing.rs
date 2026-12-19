@@ -112,19 +112,31 @@ async fn runs_syncthing_and_speaks_to_it_with_its_key() {
         known.connected = vec![PC_ID.to_owned()];
         known.ignores = vec!["*.tmp".to_owned()];
         known.events = json!([
-            { "type": "LocalChangeDetected", "time": "t1",
+            { "id": 1, "type": "LocalChangeDetected", "time": "t1",
               "data": { "folder": "nas-abc", "action": "modified", "path": "a.jpg" } },
-            { "type": "RemoteChangeDetected", "time": "t2",
-              "data": { "folder": "nas-abc", "action": "deleted", "path": "b.jpg" } },
-            { "type": "RemoteChangeDetected", "time": "t3",
-              "data": { "folder": "other", "action": "added", "path": "c.jpg" } }
+            { "id": 2, "type": "RemoteChangeDetected", "time": "t2",
+              "data": { "folder": "nas-abc", "action": "deleted", "path": "b.jpg" } }
         ]);
+        known.files.insert(
+            "nas-abc".to_owned(),
+            json!([
+                { "name": "a.jpg", "type": "FILE_INFO_TYPE_FILE" },
+                { "name": "2026", "type": "FILE_INFO_TYPE_DIRECTORY", "children": [
+                    { "name": "b.jpg", "type": "FILE_INFO_TYPE_FILE" },
+                    { "name": "empty", "type": "FILE_INFO_TYPE_DIRECTORY" }
+                ] }
+            ]),
+        );
     }
     assert_eq!(syncthing.connected().await.expect("connected"), [PC_ID]);
     assert_eq!(syncthing.ignores("nas-abc").await, ["*.tmp"]);
-    let changes = syncthing.changes("nas-abc").await;
-    assert_eq!(changes.len(), 2);
-    assert_eq!(changes[0]["path"], "b.jpg");
+    assert_eq!(syncthing.disk_events(0).await.expect("events").len(), 2);
+    let later = syncthing.disk_events(1).await.expect("events");
+    assert_eq!(later[0]["data"]["path"], "b.jpg");
+    let mut files = syncthing.files("nas-abc").await.expect("files");
+    files.sort();
+    assert_eq!(files, ["2026/b.jpg", "a.jpg"]);
+    assert!(syncthing.files("missing").await.is_err());
     let (devices, folders) = syncthing.stats().await;
     assert!(devices.is_null() && folders.is_null());
 

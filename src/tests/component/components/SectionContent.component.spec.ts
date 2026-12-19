@@ -42,3 +42,18 @@ it('switches between loading, lists and details and forwards the requests', asyn
   expect(wrapper.text()).not.toContain('ID dispositivo del NAS');
   wrapper.unmount();
 });
+
+it('asks to delete the record of a revoked synchronization from the list and the details', async () => {
+  const revoked = { ...listed, revoked: true };
+  const wrapper = mount(SectionContent, {
+    props: { ...props, loading: false, syncs: [revoked] },
+  });
+  await wrapper.get('[data-testid="delete_nas-photo"]').trigger('click');
+  await wrapper.setProps({ detail: { ...detail, sync: revoked } });
+  await wrapper.get('[data-testid="detail_delete"]').trigger('click');
+  expect(wrapper.emitted('request')).toEqual([
+    [{ kind: 'record', id: 'nas-photo' }],
+    [{ kind: 'record', id: 'nas-photo' }],
+  ]);
+  wrapper.unmount();
+});

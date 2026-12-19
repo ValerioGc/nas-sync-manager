@@ -27,6 +27,9 @@ it('shows computer, state and progress and emits the selected actions', async ()
   expect(wrapper.find('progress').exists()).toBe(false);
   await wrapper.setProps({ syncs: [{ ...listed, revoked: true }] });
   expect(wrapper.get(`[data-testid="pause_${listed.id}"]`).attributes('disabled')).toBeDefined();
+  expect(wrapper.find(`[data-testid="revoke_${listed.id}"]`).exists()).toBe(false);
+  await wrapper.get('[aria-label="Elimina Foto"]').trigger('click');
+  expect(wrapper.emitted('delete')?.[0]).toEqual([listed.id]);
   await wrapper.setProps({ syncs: [] });
   expect(wrapper.text()).toContain('Nessuna sincronizzazione');
   wrapper.unmount();

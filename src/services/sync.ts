@@ -26,6 +26,7 @@ export const syncApi = {
   pause: (id: string, paused: boolean) =>
     request<void>(`${idPath(id)}/${paused ? 'pause' : 'resume'}`, 'POST'),
   revoke: (id: string) => request<void>(`${idPath(id)}/revoke`, 'POST'),
+  deleteRecord: (id: string) => request<void>(idPath(id), 'DELETE'),
   revokeDevice: (id: string) => request<void>(`devices/${encodeURIComponent(id)}`, 'DELETE'),
   resolve: (id: string, path: string, keep: 'this' | 'other') =>
     request<void>(`${idPath(id)}/conflicts`, 'POST', { path, keep }),

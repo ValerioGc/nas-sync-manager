@@ -8,6 +8,7 @@ export const NAS_ID = 'NASNASN-AAAAAAA-BBBBBBB-CCCCCCC-DDDDDDD-EEEEEEE-FFFFFFF-G
 const devices = new Map();
 const folders = new Map();
 const ignores = new Map();
+const events = [];
 createServer(async (req, res) => {
   if (req.headers['x-api-key'] !== key) {
     res.writeHead(403);
@@ -33,7 +34,17 @@ createServer(async (req, res) => {
   } else if (path.startsWith('/rest/config/folders/')) {
     const id = path.split('/').at(-1);
     if (req.method === 'DELETE') folders.delete(id);
-    else folders.set(id, body);
+    else {
+      if (!folders.has(id))
+        for (const name of ['a.txt', 'a.txt', 'b.txt'])
+          events.push({
+            id: events.length + 1,
+            type: 'RemoteChangeDetected',
+            time: '2026-10-11T12:00:00Z',
+            data: { folder: id, type: 'file', action: 'modified', path: name },
+          });
+      folders.set(id, body);
+    }
   } else if (path === '/rest/system/connections')
     answer = {
       connections: Object.fromEntries([...devices.keys()].map((id) => [id, { connected: true }])),
@@ -61,11 +72,8 @@ createServer(async (req, res) => {
     if (req.method === 'POST') ignores.set(id, body.ignore);
     answer = { ignore: ignores.get(id) ?? ['*.tmp'] };
   } else if (path === '/rest/events/disk')
-    answer = [...folders.keys()].map((folder) => ({
-      type: 'RemoteChangeDetected',
-      time: '2026-10-11T12:00:00Z',
-      data: { folder, action: 'modified', path: 'a.txt' },
-    }));
+    answer = events.filter((event) => event.id > Number(url.searchParams.get('since')));
+  else if (path === '/rest/db/browse') answer = [];
   else status = 404;
   res.writeHead(status, { 'Content-Type': 'application/json' });
   res.end(answer === null ? '' : JSON.stringify(answer));

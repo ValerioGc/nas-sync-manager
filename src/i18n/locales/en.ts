@@ -30,6 +30,7 @@ export const en = {
   pause: 'Pause',
   resume: 'Resume',
   revoke: 'Revoke',
+  deleteRecord: 'Delete',
   online: 'Online',
   offline: 'Offline',
   lastSeen: 'Last seen',
@@ -73,6 +74,9 @@ export const en = {
   revokeSyncTitle: 'Revoke this synchronization?',
   revokeSyncMessage:
     'The computer stops synchronizing the folder. The files already on the NAS stay unchanged.',
+  deleteRecordTitle: 'Delete this synchronization from the list?',
+  deleteRecordMessage:
+    'The revoked synchronization and its history are removed from the list. The files on the NAS and on the computer stay unchanged.',
   revokeDeviceTitle: 'Revoke this computer?',
   revokeDeviceMessage:
     'The computer is disconnected and all its synchronizations are removed. The files already on the NAS stay unchanged.',

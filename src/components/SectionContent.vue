@@ -49,6 +49,7 @@ const { t } = useI18n();
     @close="emit('close')"
     @pause="emit('pause', detail.sync)"
     @revoke="emit('request', { kind: 'sync', id: detail.sync.id })"
+    @delete="emit('request', { kind: 'record', id: detail.sync.id })"
     @resolve="
       (path, keep) => emit('request', { kind: 'conflict', id: detail!.sync.id, path, keep })
     "
@@ -60,6 +61,7 @@ const { t } = useI18n();
     @detail="(id) => emit('detail', id)"
     @pause="(sync) => emit('pause', sync)"
     @revoke="(id) => emit('request', { kind: 'sync', id })"
+    @delete="(id) => emit('request', { kind: 'record', id })"
   />
   <DeviceList
     v-else

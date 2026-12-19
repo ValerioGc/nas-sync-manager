@@ -30,6 +30,7 @@ export const it = {
   pause: 'Pausa',
   resume: 'Riprendi',
   revoke: 'Revoca',
+  deleteRecord: 'Elimina',
   online: 'In linea',
   offline: 'Non in linea',
   lastSeen: 'Ultimo contatto',
@@ -77,6 +78,9 @@ export const it = {
   revokeSyncTitle: 'Revocare questa sincronizzazione?',
   revokeSyncMessage:
     'Il computer smette di sincronizzare la cartella. I file già presenti sul NAS restano invariati.',
+  deleteRecordTitle: 'Eliminare questa sincronizzazione dall’elenco?',
+  deleteRecordMessage:
+    'La sincronizzazione revocata e la sua cronologia vengono rimosse dall’elenco. I file sul NAS e sul computer restano invariati.',
   revokeDeviceTitle: 'Revocare questo computer?',
   revokeDeviceMessage:
     'Il computer viene scollegato e tutte le sue sincronizzazioni vengono rimosse. I file già presenti sul NAS restano invariati.',

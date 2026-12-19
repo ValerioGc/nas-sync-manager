@@ -21,6 +21,7 @@ beforeEach(() => {
   });
   vi.spyOn(syncApi, 'pause').mockResolvedValue();
   vi.spyOn(syncApi, 'revoke').mockResolvedValue();
+  vi.spyOn(syncApi, 'deleteRecord').mockResolvedValue();
   vi.spyOn(syncApi, 'revokeDevice').mockResolvedValue();
   vi.spyOn(syncApi, 'resolve').mockResolvedValue();
   vi.spyOn(syncApi, 'settings').mockResolvedValue({
@@ -77,6 +78,27 @@ it('cancels sync revocation and revokes a device only after confirmation', async
   await flushPromises();
   await wrapper.get('[data-testid="settings_close"]').trigger('click');
   expect(wrapper.find('[data-testid="settings_send"]').exists()).toBe(false);
+  wrapper.unmount();
+});
+it('deletes the record of a revoked synchronization and closes its details', async () => {
+  const revoked = { ...listed, revoked: true, state: 'revoked' as const };
+  vi.mocked(syncApi.syncs).mockResolvedValueOnce([revoked]).mockResolvedValueOnce([revoked]);
+  vi.mocked(syncApi.syncs).mockResolvedValue([]);
+  vi.mocked(syncApi.detail).mockResolvedValue({ ...detail, sync: revoked });
+  const wrapper = mount(App);
+  await flushPromises();
+  await wrapper.get('[data-testid="detail_nas-photo"]').trigger('click');
+  await flushPromises();
+  await wrapper.get('[data-testid="detail_delete"]').trigger('click');
+  expect(wrapper.get('dialog').text()).toContain('Eliminare questa sincronizzazione');
+  expect(wrapper.get('dialog').text()).toContain('restano invariati');
+  expect(wrapper.get('[data-testid="confirm_action"]').text()).toBe('Elimina');
+  await wrapper.get('[data-testid="confirm_action"]').trigger('click');
+  await flushPromises();
+  expect(syncApi.deleteRecord).toHaveBeenCalledWith(listed.id);
+  expect(syncApi.revoke).not.toHaveBeenCalled();
+  expect(wrapper.find('[data-testid="sync_detail"]').exists()).toBe(false);
+  expect(wrapper.find('[data-testid="sync_empty"]').exists()).toBe(true);
   wrapper.unmount();
 });
 it('shows engine status and request failures with retry', async () => {

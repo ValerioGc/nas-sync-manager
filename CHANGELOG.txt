@@ -2,6 +2,12 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.5]
+
+### Added
+
+- Enhance device list with state badges and improve styling.
+
 ## [0.9.4]
 
 ### Added

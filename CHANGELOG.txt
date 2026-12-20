@@ -2,6 +2,12 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.6]
+
+### Added
+
+- Update nas-app-core dependency to v0.2.0 and enhance static file serving with headers.
+
 ## [0.9.5]
 
 ### Added

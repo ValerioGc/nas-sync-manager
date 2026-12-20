@@ -37,15 +37,15 @@ export const it = {
   version: 'Versione',
   identity: 'ID dispositivo del NAS',
   intro:
-    'Cartelle tenute allineate tra il NAS e i computer della rete locale. Le sincronizzazioni si creano dal client installato sul computer e da qui si controllano, si sospendono e si revocano.',
+    'Stato e gestione delle sincronizzazioni tra il NAS e i computer della rete locale. Le nuove sincronizzazioni vengono create dal client installato sul computer.',
   devicesIntro:
-    'Computer abbinati al NAS dal client di sincronizzazione, con stato della connessione e sincronizzazioni attive. I file passano solo sulla rete locale.',
+    'Stato e gestione dei computer abbinati al NAS. L’abbinamento avviene dal client di sincronizzazione e il trasferimento dei file è limitato alla rete locale.',
   emptySyncs: 'Nessuna sincronizzazione',
   emptySyncsNote:
-    'Le sincronizzazioni create dal client sul computer compaiono qui con stato, avanzamento e ultima esecuzione.',
+    'Le sincronizzazioni create dal client installato sul computer vengono elencate in questa sezione.',
   emptyDevices: 'Nessun computer abbinato',
   emptyDevicesNote:
-    'Un computer compare qui dopo l’abbinamento dal client di sincronizzazione, sulla stessa rete locale del NAS.',
+    'I computer vengono elencati in questa sezione dopo l’abbinamento tramite il client di sincronizzazione, sulla stessa rete locale del NAS.',
   engine: {
     missing: {
       title: 'Motore di sincronizzazione non installato',
@@ -53,7 +53,7 @@ export const it = {
     },
     failing: {
       title: 'Motore di sincronizzazione non avviato',
-      text: 'L’ultimo avvio non è riuscito. Un nuovo tentativo parte automaticamente ogni pochi secondi.',
+      text: 'L’ultimo avvio non è riuscito. Un nuovo tentativo viene eseguito automaticamente ogni pochi secondi.',
     },
     starting: {
       title: 'Avvio del motore di sincronizzazione',
@@ -77,7 +77,7 @@ export const it = {
   },
   revokeSyncTitle: 'Revocare questa sincronizzazione?',
   revokeSyncMessage:
-    'Il computer smette di sincronizzare la cartella. I file già presenti sul NAS restano invariati.',
+    'La sincronizzazione della cartella con il computer viene interrotta. I file già presenti sul NAS restano invariati.',
   deleteRecordTitle: 'Eliminare questa sincronizzazione dall’elenco?',
   deleteRecordMessage:
     'La sincronizzazione revocata e la sua cronologia vengono rimosse dall’elenco. I file sul NAS e sul computer restano invariati.',
@@ -87,19 +87,19 @@ export const it = {
   files: 'File',
   space: 'Dimensione totale',
   remaining: 'Da sincronizzare',
-  changes: 'Ultimi cambiamenti',
+  changes: 'Modifiche recenti',
   conflicts: 'Conflitti',
   ignores: 'Percorsi esclusi',
-  noChanges: 'Nessun cambiamento recente.',
-  noConflicts: 'Nessun conflitto.',
+  noChanges: 'Nessuna modifica recente.',
+  noConflicts: 'Nessun conflitto rilevato.',
   trashOff:
-    'Il cestino di questo disco è spento, quindi i file eliminati dalla sincronizzazione vengono cancellati definitivamente.',
+    'Il cestino di questo disco è disattivato. I file eliminati dalla sincronizzazione vengono rimossi definitivamente.',
   noIgnores: 'Nessun percorso escluso.',
-  keepThis: 'Tieni il file attuale',
-  keepOther: 'Tieni la copia in conflitto',
+  keepThis: 'Mantieni il file attuale',
+  keepOther: 'Mantieni la copia in conflitto',
   conflictTitle: 'Risolvere questo conflitto?',
   conflictMessage:
-    'Il file scartato finisce nel cestino dell’app File, se attivo. Senza cestino viene eliminato definitivamente.',
+    'Il file scartato viene spostato nel cestino dell’app File. Con il cestino disattivato viene eliminato definitivamente.',
   conflictCopy: 'Copia in conflitto',
   original: 'File attuale',
   progress: 'Avanzamento',
@@ -107,9 +107,10 @@ export const it = {
   settingsModal: {
     send: 'Limite di invio (KiB/s)',
     receive: 'Limite di ricezione (KiB/s)',
-    unlimited: 'Con 0 la velocità non ha limiti. I limiti valgono anche sulla rete locale.',
+    unlimited:
+      'Il valore 0 rimuove il limite. I limiti si applicano anche ai trasferimenti sulla rete locale.',
     rescan: 'Scansione completa (minuti)',
     rescanHint:
-      'Le modifiche vengono rilevate subito. La scansione completa periodica individua anche quelle sfuggite al rilevamento.',
+      'Le modifiche vengono rilevate immediatamente. La scansione completa periodica individua anche quelle non rilevate.',
   },
 };

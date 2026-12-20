@@ -6,11 +6,11 @@ it('shows empty details then file changes, exclusions and conflict choices', asy
   const wrapper = mount(SyncDetail, { props: { detail, volumes: [], busy: false } });
   expect(wrapper.text()).toContain('Nessun conflitto');
   expect(wrapper.text()).toContain('Nessun percorso escluso');
-  expect(wrapper.text()).toContain('Nessun cambiamento');
+  expect(wrapper.text()).toContain('Nessuna modifica recente');
   expect(wrapper.find('[data-testid="detail_trash_off"]').exists()).toBe(false);
   await wrapper.setProps({ detail: { ...detail, sync: { ...detail.sync, trashOff: true } } });
   expect(wrapper.get('[data-testid="detail_trash_off"]').text()).toContain(
-    'cancellati definitivamente',
+    'rimossi definitivamente',
   );
   await wrapper.setProps({
     detail: {

@@ -60,7 +60,7 @@ const { t, locale } = useI18n();
       <tbody>
         <tr v-for="sync in syncs" :key="sync.id" :data-testid="`sync_${sync.id}`">
           <td>
-            <strong>{{ sync.name }}</strong>
+            <strong class="nas_selectable">{{ sync.name }}</strong>
             <small class="sync_mode">{{ t.modes[sync.mode] }}</small>
           </td>
           <td>{{ sync.deviceName }}</td>

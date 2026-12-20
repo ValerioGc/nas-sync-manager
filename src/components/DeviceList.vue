@@ -52,8 +52,8 @@ const { t, locale } = useI18n();
       <tbody>
         <tr v-for="device in devices" :key="device.id">
           <td class="device_computer">
-            <strong>{{ device.name }}</strong>
-            <small class="device_identity" :title="device.id">{{ device.id }}</small>
+            <strong class="nas_selectable">{{ device.name }}</strong>
+            <small class="device_identity nas_selectable" :title="device.id">{{ device.id }}</small>
           </td>
           <td>
             <StateBadge :tone="device.online ? 'success' : 'neutral'">

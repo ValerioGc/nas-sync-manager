@@ -216,6 +216,7 @@ onUnmounted(() => {
     </template>
 
     <template #sidebar-footer>
+      <hr class="sidebar_separator" />
       <button
         type="button"
         class="category_button settings_item"
@@ -293,9 +294,15 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 
+.sidebar_separator {
+  width: 100%;
+  margin: auto 0 0;
+  border: 0;
+  border-top: 1px solid var(--nas-border);
+}
+
 .settings_item {
   justify-content: center;
-  margin-top: auto;
 }
 
 .status_banner {

@@ -786,8 +786,8 @@ dependencies = [
 
 [[package]]
 name = "nas-app-core"
-version = "0.1.0"
-source = "git+https://github.com/ValerioGc/nas-app-core?tag=v0.1.0#84fd049df345f2d7728bad76fe783d3514599a8a"
+version = "0.2.0"
+source = "git+https://github.com/ValerioGc/nas-app-core?tag=v0.2.0#21902d40ca3bf7dad97e8ac57abcb9a92bef5b72"
 dependencies = [
  "axum",
  "tokio",

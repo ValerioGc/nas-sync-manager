@@ -37,15 +37,15 @@ export const en = {
   version: 'Version',
   identity: 'NAS device ID',
   intro:
-    'Folders kept aligned between the NAS and the computers of the local network. Synchronizations are created from the client installed on the computer, and here they are checked, paused and revoked.',
+    'Status and management of the synchronizations between the NAS and the computers of the local network. New synchronizations are created from the client installed on the computer.',
   devicesIntro:
-    'Computers paired with the NAS from the synchronization client, with connection status and active synchronizations. Files travel only on the local network.',
+    'Status and management of the computers paired with the NAS. Pairing takes place from the synchronization client and file transfers are limited to the local network.',
   emptySyncs: 'No synchronization',
   emptySyncsNote:
-    'Synchronizations created from the client on the computer show here with status, progress and last run.',
+    'Synchronizations created from the client installed on the computer are listed in this section.',
   emptyDevices: 'No paired computer',
   emptyDevicesNote:
-    'A computer shows here once paired from the synchronization client, on the same local network as the NAS.',
+    'Computers are listed in this section once paired through the synchronization client, on the same local network as the NAS.',
   engine: {
     missing: {
       title: 'Synchronization engine not installed',
@@ -53,11 +53,11 @@ export const en = {
     },
     failing: {
       title: 'Synchronization engine not started',
-      text: 'The last start did not succeed. A new attempt starts automatically every few seconds.',
+      text: 'The last start failed. A new attempt is made automatically every few seconds.',
     },
     starting: {
       title: 'Synchronization engine starting',
-      text: 'Synchronizations and computers become available once the start is over.',
+      text: 'Synchronizations and computers become available once the engine has started.',
     },
   },
   modes: { 'two-way': 'Two-way', 'pc-to-nas': 'Computer to NAS', 'nas-to-pc': 'NAS to computer' },
@@ -73,7 +73,7 @@ export const en = {
   },
   revokeSyncTitle: 'Revoke this synchronization?',
   revokeSyncMessage:
-    'The computer stops synchronizing the folder. The files already on the NAS stay unchanged.',
+    'The synchronization of the folder with the computer is stopped. The files already on the NAS remain unchanged.',
   deleteRecordTitle: 'Delete this synchronization from the list?',
   deleteRecordMessage:
     'The revoked synchronization and its history are removed from the list. The files on the NAS and on the computer stay unchanged.',
@@ -87,14 +87,15 @@ export const en = {
   conflicts: 'Conflicts',
   ignores: 'Excluded paths',
   noChanges: 'No recent changes.',
-  noConflicts: 'No conflicts.',
-  trashOff: 'The trash of this disk is off, so the files the sync deletes are removed for good.',
-  noIgnores: 'No excluded path.',
+  noConflicts: 'No conflicts detected.',
+  trashOff:
+    'The trash of this disk is disabled. Files deleted by the synchronization are permanently removed.',
+  noIgnores: 'No excluded paths.',
   keepThis: 'Keep current file',
   keepOther: 'Keep conflict copy',
   conflictTitle: 'Resolve this conflict?',
   conflictMessage:
-    'The discarded file goes to the trash of Files, when on. Without the trash it is deleted permanently.',
+    'The discarded file is moved to the trash of the Files app. With the trash disabled it is permanently deleted.',
   conflictCopy: 'Conflict copy',
   original: 'Current file',
   progress: 'Progress',
@@ -102,9 +103,10 @@ export const en = {
   settingsModal: {
     send: 'Upload limit (KiB/s)',
     receive: 'Download limit (KiB/s)',
-    unlimited: 'With 0 the speed has no limit. The limits apply on the local network too.',
+    unlimited:
+      'A value of 0 removes the limit. The limits also apply to transfers over the local network.',
     rescan: 'Full scan (minutes)',
     rescanHint:
-      'Changes are detected at once. The periodic full scan also finds the ones the detection missed.',
+      'Changes are detected immediately. The periodic full scan also finds any that were not detected.',
   },
 };

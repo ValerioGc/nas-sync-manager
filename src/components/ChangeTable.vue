@@ -35,7 +35,7 @@ const label = (action: string) =>
       </thead>
       <tbody>
         <tr v-for="(change, index) in changes" :key="`${change.time}-${index}`">
-          <td class="change_path">{{ change.path }}</td>
+          <td class="change_path nas_selectable">{{ change.path }}</td>
           <td :class="TONES[change.action]">{{ label(change.action) }}</td>
           <td class="change_time">{{ formatDate(change.time, locale) }}</td>
         </tr>

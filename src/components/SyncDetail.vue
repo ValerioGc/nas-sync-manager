@@ -47,7 +47,7 @@ const { t, locale } = useI18n();
       >
         <img class="app_icon" :src="backIcon" alt="" aria-hidden="true" />
       </button>
-      <h2>{{ detail.sync.name }}</h2>
+      <h2 class="nas_selectable">{{ detail.sync.name }}</h2>
       <SyncState :state="detail.sync.state" />
       <div class="app_toolbar detail_actions">
         <button
@@ -137,9 +137,11 @@ const { t, locale } = useI18n();
       <article v-for="conflict in detail.conflicts" :key="conflict.path" class="conflict_row">
         <dl>
           <dt>{{ t.original }}</dt>
-          <dd>{{ conflict.original }}</dd>
+          <dd class="nas_selectable">{{ conflict.original }}</dd>
           <dt>{{ t.conflictCopy }}</dt>
-          <dd>{{ conflict.path }} ({{ formatBytes(conflict.size, locale) }})</dd>
+          <dd class="nas_selectable">
+            {{ conflict.path }} ({{ formatBytes(conflict.size, locale) }})
+          </dd>
         </dl>
         <div class="app_toolbar">
           <button

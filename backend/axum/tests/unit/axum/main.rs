@@ -358,8 +358,12 @@ async fn serves_only_existing_assets_and_never_html_for_an_unknown_api() {
                 Path::new("/bin/app"),
             )),
         };
-        let response =
-            static_file(State(state), format!("/file.{extension}").parse().unwrap()).await;
+        let response = static_file(
+            State(state),
+            format!("/file.{extension}").parse().unwrap(),
+            HeaderMap::new(),
+        )
+        .await;
         assert!(response.headers()[header::CONTENT_TYPE]
             .to_str()
             .unwrap()

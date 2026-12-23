@@ -783,7 +783,7 @@ dependencies = [
 
 [[package]]
 name = "nas-sync-manager-axum"
-version = "0.9.6"
+version = "0.9.7"
 dependencies = [
  "axum",
  "nas-app-core",

@@ -2,6 +2,12 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.7]
+
+### Changed
+
+- Maintenance release.
+
 ## [0.9.6]
 
 ### Added

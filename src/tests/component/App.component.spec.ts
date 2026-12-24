@@ -124,11 +124,14 @@ it('shows engine status and request failures with retry', async () => {
   await flushPromises();
   expect(engine().text()).toContain('Motore di sincronizzazione non avviato');
   expect(engine().attributes('role')).toBe('alert');
+  expect(engine().find('.loading_spinner').exists()).toBe(false);
   status(true, false);
   await wrapper.get('[data-testid="refresh"]').trigger('click');
   await flushPromises();
   expect(engine().text()).toContain('Avvio del motore di sincronizzazione');
   expect(engine().attributes('role')).toBe('status');
+  expect(engine().find('.loading_spinner').exists()).toBe(true);
+  expect(engine().find('img').exists()).toBe(false);
   vi.mocked(syncApi.revoke).mockRejectedValueOnce(Error('refused'));
   await wrapper.get('[data-testid="revoke_nas-photo"]').trigger('click');
   await wrapper.get('[data-testid="confirm_action"]').trigger('click');

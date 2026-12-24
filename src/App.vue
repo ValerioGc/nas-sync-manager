@@ -9,7 +9,6 @@ import SectionContent from '@/components/SectionContent.vue';
 import SettingsDialog from '@/components/SettingsDialog.vue';
 import devicesIcon from '@/assets/icons/devices.svg?url';
 import errorIcon from '@/assets/icons/error.svg?url';
-import infoIcon from '@/assets/icons/info.svg?url';
 import settingsIcon from '@/assets/icons/settings.svg?url';
 import syncIcon from '@/assets/icons/sync.svg?url';
 import type {
@@ -84,7 +83,7 @@ const engine = computed(() => {
 
   return value.failing
     ? { tone: 'error', icon: errorIcon, ...t.value.engine.failing }
-    : { tone: 'info', icon: infoIcon, ...t.value.engine.starting };
+    : { tone: 'info', icon: null, ...t.value.engine.starting };
 });
 
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -251,7 +250,8 @@ onUnmounted(() => {
       :role="engine.tone === 'error' ? 'alert' : 'status'"
       data-testid="engine_status"
     >
-      <img class="app_icon" :src="engine.icon" alt="" aria-hidden="true" />
+      <img v-if="engine.icon" class="app_icon" :src="engine.icon" alt="" aria-hidden="true" />
+      <span v-else class="loading_spinner" aria-hidden="true"></span>
       <span class="status_text">
         <strong>{{ engine.title }}</strong>
         {{ engine.text }}
@@ -320,6 +320,14 @@ onUnmounted(() => {
 
   .app_icon {
     margin-top: 2px;
+  }
+
+  // The spinner of the library, at the size of a line of the message.
+  .loading_spinner {
+    flex: none;
+    width: 24px;
+    border-width: 2px;
+    border-top-color: var(--status-tone);
   }
 
   strong {

@@ -56,14 +56,11 @@ writes it on `/client/sync/...` after checking the certificate of the computer, 
 only with the account password. A certificate pairs once. Revoking or removing the computer in
 the Security center calls `DELETE /api/devices/{id}`, retried by the gateway until it succeeds.
 
-## Conventions and dependencies
+## Conventions
 
 Composition API, `<script setup lang="ts">`, `@/` imports, scoped styles with SCSS tokens, texts in
 `src/i18n/locales/it.ts` and `en.ts`, shared types in `src/types/`. Code, tests and documentation
 in English. No new dependency without authorization.
-
-Locally pnpm; in CI `npm ci`. `package-lock.json` changes only with `pnpm run lock:npm` or the pnpm
-postinstall; `Cargo.lock` only with Cargo. `pnpm run lint` checks the npm lock.
 
 ## Dependencies and shared library
 
@@ -101,7 +98,5 @@ too. Do not mistake these results for a test of the real Syncthing transport.
 Install the updated packages of wizard and launcher and the app. Check: ports closed without pairs,
 granted disks, process in the sandbox, Unix-only API, pairing of a second Syncthing engine on the
 LAN, the three modes, conflicts, files with spaces, trash on and off, bandwidth limits, restart of
-the child, reboot and an unplugged disk. For now the client API is to be called only as a
-development tool on the VM, until the gateway supports the certificates of the PCs. Pausing or
-revoking the last pair must close the ports. Stop from console/SSH:
+the child, reboot and an unplugged disk. Pausing or revoking the last pair must close the ports. Stop from console/SSH:
 `sudo systemctl stop nas-app@nas-sync-manager`; no recovery procedure was tried here.

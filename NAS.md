@@ -1,6 +1,6 @@
 # NAS package of nas-sync-manager
 
-Identity `nas-sync-manager`, initial version `0.1.0`. `pnpm run nas:package` produces the Linux
+Identity `nas-sync-manager`. `pnpm run nas:package` produces the Linux
 tar.gz and its checksum in `release-assets/`. It contains `nas-app.json`, `icon.svg`, `dist/` and
 `bin/nas-sync-manager-axum`. `pnpm run nas:test` extracts and starts the package in an isolated
 directory, and checks UI, assets, `/health`, version and the absence of TCP listeners of the app.

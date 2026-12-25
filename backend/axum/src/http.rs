@@ -12,7 +12,6 @@ pub struct Answer {
     pub body: String,
 }
 
-/// Sends a single request and reads the full response within `timeout`.
 pub async fn exchange(
     socket: &Path,
     method: &str,

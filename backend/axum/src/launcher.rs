@@ -49,7 +49,6 @@ impl Launcher {
         }
     }
 
-    /// Declares whether the app needs to keep running in the background.
     pub async fn background(&self, needed: bool) {
         self.send(
             "PUT",

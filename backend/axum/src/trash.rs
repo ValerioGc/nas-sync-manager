@@ -1,7 +1,6 @@
-//! External versioning for Syncthing. Files that the sync deletes or replaces on the NAS are moved
-//! to the trash of their disk under `<disk>/.nas-trash/<path>`, the same trash used by
-//! nas-file-manager. Syncthing calls `nas-sync-manager-axum --trash <folder> <file>` instead of
-//! deleting the file. When `.nas-trash-off` exists at the disk root the file is deleted permanently.
+//! External versioning for Syncthing. Files deleted or replaced on the NAS go to the trash of their
+//! disk, `<disk>/.nas-trash/<path>`, shared with nas-file-manager. With `.nas-trash-off` at the
+//! disk root they are deleted for good.
 
 use std::{
     fs,
@@ -13,8 +12,7 @@ use std::{
 pub const TRASH: &str = ".nas-trash";
 pub const TRASH_OFF: &str = ".nas-trash-off";
 
-/// Moves a synced file to the trash of its disk, or deletes it when the trash is disabled.
-/// `disks` holds the roots of the granted data disks, and any other location is rejected.
+/// `disks` holds the roots of the granted data disks, any other location is rejected.
 pub fn discard(folder: &Path, file: &Path, disks: &[PathBuf]) -> io::Result<()> {
     let relative = file
         .strip_prefix(folder)

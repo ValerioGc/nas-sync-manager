@@ -244,8 +244,7 @@ async fn open_database(path: &Path) -> Result<SqlitePool, Fatal> {
     Ok(pool)
 }
 
-/// Uses `NAS_UI_DIR` when set, then the packaged `dist` next to the binary, then the
-/// repository build.
+/// `NAS_UI_DIR`, then the packaged `dist` next to the binary, then the repository build.
 fn ui_dir_for(
     configured: Option<PathBuf>,
     executable: Result<PathBuf, String>,
@@ -288,7 +287,6 @@ fn socket_path(args: Vec<OsString>, configured: Option<OsString>) -> Result<Path
     Ok(path)
 }
 
-/// Serves the API and the UI on the socket until `shutdown_signal` completes.
 async fn run(
     args: Vec<OsString>,
     configured_socket: Option<OsString>,
@@ -384,8 +382,7 @@ fn router(state: AppState) -> Router {
         .with_state(state)
 }
 
-/// Handles `--trash <folder> <file>`, the external versioning command that Syncthing runs for
-/// each file it deletes or replaces.
+/// Handles `--trash <folder> <file>`, run by Syncthing for each file it deletes or replaces.
 fn trash_command(args: &[OsString]) -> Option<Result<(), Fatal>> {
     if args.first().is_none_or(|first| first != "--trash") {
         return None;

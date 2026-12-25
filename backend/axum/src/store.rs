@@ -61,7 +61,6 @@ pub async fn save_settings(pool: &SqlitePool, settings: Settings) -> Result<(), 
     .map(drop)
 }
 
-/// A computer paired with the NAS.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq, sqlx::FromRow)]
 #[serde(rename_all = "camelCase")]
 pub struct Device {
@@ -99,7 +98,6 @@ pub async fn pair(pool: &SqlitePool, device: &Device) -> Result<(), sqlx::Error>
     .map(drop)
 }
 
-/// Deletes a computer together with all its syncs.
 pub async fn unpair(pool: &SqlitePool, id: &str) -> Result<bool, sqlx::Error> {
     let mut transaction = pool.begin().await?;
     sqlx::query("DELETE FROM syncs WHERE device = ?")
@@ -152,8 +150,8 @@ pub async fn sync(pool: &SqlitePool, id: &str) -> Result<Option<Sync>, sqlx::Err
     .await
 }
 
-/// Inserts a new sync, which starts without files, or updates an existing one. The last alignment
-/// and what is known of its files are kept.
+/// A new sync starts without files. For an existing one the last alignment and what is known of its
+/// files are kept.
 pub async fn save_sync(pool: &SqlitePool, sync: &Sync) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO syncs \
@@ -189,7 +187,6 @@ pub async fn mark_synced(pool: &SqlitePool, id: &str) -> Result<(), sqlx::Error>
     .map(drop)
 }
 
-/// When a sync was last aligned, in UTC.
 pub async fn synced_at(pool: &SqlitePool, id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar("SELECT synced_at FROM syncs WHERE id = ?")
         .bind(id)
@@ -211,14 +208,12 @@ pub struct Change {
 
 const CHANGES_KEPT: i64 = 100;
 
-/// Active syncs whose files are not all known.
 pub async fn syncs_to_learn(pool: &SqlitePool) -> Result<Vec<String>, sqlx::Error> {
     sqlx::query_scalar("SELECT id FROM syncs WHERE files_known = 0 AND revoked = 0")
         .fetch_all(pool)
         .await
 }
 
-/// Notes the files a sync has.
 pub async fn learn_files(pool: &SqlitePool, id: &str, paths: &[String]) -> Result<(), sqlx::Error> {
     let mut transaction = pool.begin().await?;
     if sqlx::query("UPDATE syncs SET files_known = 1 WHERE id = ?")

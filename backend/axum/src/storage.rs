@@ -1,8 +1,6 @@
-//! Resolves the logical paths of the Explorer picker, `/<volume>/...`, to real folders. Each volume
-//! is a data disk listed in the launcher registry `NAS_STORAGE_REGISTRY`, with tab separated id,
-//! name, path and kind. A resolved folder must stay inside its disk after following symbolic links.
-//! The disk must be mounted, so the empty mount point of a disconnected disk never becomes a sync
-//! source.
+//! Resolves the logical paths of the Explorer picker, `/<volume>/...`, on the data disks of
+//! `NAS_STORAGE_REGISTRY`. A folder must stay inside its disk after following links. The disk must
+//! be mounted, so the empty mount point of a disconnected one never becomes a sync source.
 //!
 //! Without a registry, in development and tests, paths are relative to `NAS_STORAGE_ROOT`.
 
@@ -34,7 +32,6 @@ pub struct Folder {
     pub volume: PathBuf,
 }
 
-/// Parses the disk registry written by the launcher.
 pub fn parse_registry(content: &str) -> Result<Vec<Volume>, String> {
     let mut volumes = Vec::new();
     for line in content.lines().filter(|line| !line.trim().is_empty()) {
@@ -52,7 +49,6 @@ pub fn parse_registry(content: &str) -> Result<Vec<Volume>, String> {
 }
 
 impl Storage {
-    /// Loads the disks granted by the launcher, or the development folder.
     pub fn from_env() -> Result<Self, String> {
         let setting = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty());
         if let Some(registry) = setting("NAS_STORAGE_REGISTRY") {
@@ -71,8 +67,8 @@ impl Storage {
         Err("The data disks are not available to this application.".to_owned())
     }
 
-    /// Resolves a logical path to a real folder inside its disk, after following symbolic links.
-    /// The folder must already exist unless `create` is true.
+    /// Follows links and refuses a folder outside the disk. It must already exist unless `create`
+    /// is true.
     pub fn resolve(&self, logical: &str, create: bool) -> Result<Folder, String> {
         let trimmed = logical.trim_matches('/');
         let mut segments = trimmed.split('/').filter(|segment| !segment.is_empty());
@@ -118,7 +114,6 @@ impl Storage {
     }
 }
 
-/// Disk id and display name, shown by the UI in place of the id.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct VolumeName {
     pub id: String,

@@ -1,9 +1,8 @@
 //! Sync management. The database is the source of truth and is pushed to Syncthing.
 //!
-//! Syncs are created and edited only by the client of their computer through `/api/client/...`.
-//! The NAS UI can pause, resume and revoke them. A revoked sync is removed from Syncthing but kept
-//! in the database until the client or the NAS UI deletes it, so the client can report the
-//! revocation. Revoking a computer removes all its syncs. Files on the NAS are never deleted.
+//! Only the client of a computer creates and edits its syncs, the NAS UI can pause, resume and
+//! revoke them. A revoked sync stays in the database until one of the two deletes it, so the client
+//! can report it. Revoking a computer removes all its syncs. Files on the NAS are never deleted.
 
 use crate::{
     launcher::Launcher,
@@ -117,8 +116,7 @@ pub fn new_folder_id() -> Result<String, String> {
     Ok(format!("{FOLDER_PREFIX}{letters}"))
 }
 
-/// Original file name of a conflict copy. For example
-/// `a.sync-conflict-20260101-120000-ABCDEFG.txt` becomes `a.txt`.
+/// For example `a.sync-conflict-20260101-120000-ABCDEFG.txt` becomes `a.txt`.
 pub fn original_of(name: &str) -> Option<String> {
     let (base, rest) = name.rsplit_once(MARKER)?;
 
@@ -138,7 +136,6 @@ pub fn original_of(name: &str) -> Option<String> {
         .then(|| format!("{base}{extension}"))
 }
 
-/// A sync with its live status, for the UI and the client.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Listed {
@@ -157,8 +154,7 @@ pub struct Listed {
     pub trash_off: bool,
 }
 
-/// Derives the state and progress of a sync from its folder status and the connection of its
-/// computer.
+/// From the status of the folder and the connection of its computer.
 pub fn state_of(
     sync: &Sync,
     status: Option<&syncthing::FolderStatus>,
@@ -200,7 +196,6 @@ pub fn state_of(
     )
 }
 
-/// A copy kept by Syncthing when both sides changed the same file.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Conflict {
@@ -263,7 +258,6 @@ pub fn conflicts_in(folder: &Path) -> Vec<Conflict> {
     found
 }
 
-/// Pairing request sent by a client.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Pairing {
@@ -468,7 +462,6 @@ impl Service {
         }
     }
 
-    /// Engine state and the device ID of the NAS.
     pub async fn status(&self) -> Value {
         let device_id = if self.syncthing.is_running() {
             self.syncthing.device_id().await.ok()
@@ -686,8 +679,8 @@ impl Service {
         Ok(())
     }
 
-    /// Records the disk events after `since` and returns the last one read. After a gap in the
-    /// events the files of the syncs are read again, once the events are complete.
+    /// Returns the last event read. After a gap in the events the files of the syncs are read
+    /// again, once the events are complete.
     pub async fn record_changes(&self, since: u64) -> Result<u64, Failure> {
         let events = self
             .syncthing
@@ -733,7 +726,6 @@ impl Service {
         }
     }
 
-    /// Paired computers with connection state, last contact and number of syncs.
     pub async fn devices(&self) -> Result<Vec<Value>, Failure> {
         let devices = store::devices(&self.pool).await?;
         let syncs = store::syncs(&self.pool).await?;
@@ -796,8 +788,8 @@ impl Service {
         Ok(settings)
     }
 
-    /// Resolves a conflict. `this` keeps the current file and trashes the copy, while `other`
-    /// replaces the file with the copy and trashes the file.
+    /// `this` keeps the current file and trashes the copy, `other` replaces the file with the copy
+    /// and trashes the file.
     pub async fn resolve(&self, id: &str, path: &str, keep: &str) -> Result<(), Failure> {
         let _guard = self.mutations.lock().await;
         let sync = self.known(id).await?;
@@ -816,7 +808,6 @@ impl Service {
             .map_err(|error| Failure::unavailable(error.to_string()))?
     }
 
-    /// Disk names for the UI.
     pub fn volumes(&self) -> Vec<storage::VolumeName> {
         self.storage
             .as_ref()
@@ -824,7 +815,6 @@ impl Service {
             .unwrap_or_default()
     }
 
-    /// Roots of the data disks, where each trash lives.
     pub fn disks(&self) -> Vec<PathBuf> {
         match &self.storage {
             Ok(Storage::Volumes(volumes)) => {
@@ -1010,7 +1000,6 @@ impl Service {
         self.listed(&sync.id).await
     }
 
-    /// Deletes a sync of a computer, revoked or not. The NAS folder is kept.
     pub async fn remove(&self, device: &Device, id: &str) -> Result<(), Failure> {
         let _guard = self.mutations.lock().await;
         let sync = self.owned(device, id).await?;

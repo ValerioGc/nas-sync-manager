@@ -1,7 +1,6 @@
-//! Syncthing runs as a child process inside the app sandbox, with the app state folder as its home,
-//! and is restarted whenever it stops. Its REST API listens on a private Unix socket, since apps
-//! have no loopback, and is protected by a persistent key. The app limits it to the local network
-//! and turns off relays, global discovery, usage reports, crash reports and automatic upgrades.
+//! Syncthing as a child process inside the app sandbox, restarted whenever it stops. Its API
+//! listens on a private Unix socket with a persistent key. It works only on the local network,
+//! without relays, global discovery, reports and automatic upgrades.
 
 use crate::http::exchange;
 use serde::{Deserialize, Serialize};
@@ -26,7 +25,6 @@ const RESTART: Duration = Duration::from_secs(5);
 
 pub const PORT: u16 = 22000;
 
-/// Supervised Syncthing process and its API client.
 #[derive(Debug, Clone)]
 pub struct Syncthing {
     program: PathBuf,
@@ -38,7 +36,6 @@ pub struct Syncthing {
     failing: Arc<AtomicBool>,
 }
 
-/// Folder configuration sent to Syncthing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Folder {
     pub id: String,
@@ -51,7 +48,6 @@ pub struct Folder {
     pub trash_command: String,
 }
 
-/// Folder status reported by Syncthing.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct FolderStatus {
@@ -167,7 +163,6 @@ impl Syncthing {
         self.running.load(Ordering::Relaxed)
     }
 
-    /// Number of successful starts.
     pub fn starts(&self) -> u64 {
         self.starts.load(Ordering::Relaxed)
     }
@@ -184,15 +179,15 @@ impl Syncthing {
             .arg(format!("--home={}", self.home.display()))
             .arg("--no-browser")
             .arg(format!("--gui-address=unix://{}", self.socket.display()))
-            // The app service runs as a dynamic user without a home, and Syncthing exits at once
-            // when $HOME is missing, so its own folder is used instead.
+            // The dynamic user of the service has no home, and Syncthing exits at once when $HOME
+            // is missing.
             .env("HOME", &self.home)
             .env("STGUIAPIKEY", &self.key)
             .env("STNODEFAULTFOLDER", "1")
             .env("STNOUPGRADE", "1")
             .env("STNORESTART", "1")
-            // Single process without the Syncthing monitor, so the app handles restarts and a
-            // kill leaves no orphan child.
+            // Without the monitor of Syncthing the app handles the restarts, and a kill leaves no
+            // orphan child.
             .env("STMONITORED", "1")
             .stdin(Stdio::null())
             .kill_on_drop(true);
@@ -274,7 +269,6 @@ impl Syncthing {
         self.call("GET", path, None).await
     }
 
-    /// Device ID of the NAS.
     pub async fn device_id(&self) -> Result<String, String> {
         self.get("/rest/system/status")
             .await?
@@ -324,7 +318,6 @@ impl Syncthing {
             .map(drop)
     }
 
-    /// Device IDs known to Syncthing.
     pub async fn devices(&self) -> Result<Vec<String>, String> {
         Ok(self
             .get("/rest/config/devices")
@@ -416,7 +409,6 @@ impl Syncthing {
             .map(drop)
     }
 
-    /// Folder IDs known to Syncthing.
     pub async fn folders(&self) -> Result<Vec<String>, String> {
         Ok(self
             .get("/rest/config/folders")
@@ -445,7 +437,6 @@ impl Syncthing {
         serde_json::from_value(value).map_err(|error| error.to_string())
     }
 
-    /// IDs of the devices connected right now.
     pub async fn connected(&self) -> Result<Vec<String>, String> {
         let connections = self.get("/rest/system/connections").await?;
         Ok(connections["connections"]
@@ -475,7 +466,6 @@ impl Syncthing {
         Ok(events.as_array().cloned().unwrap_or_default())
     }
 
-    /// Paths of the files a folder has.
     pub async fn files(&self, folder: &str) -> Result<Vec<String>, String> {
         let tree = self
             .get(&format!("/rest/db/browse?folder={folder}"))

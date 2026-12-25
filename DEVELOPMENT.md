@@ -3,7 +3,7 @@
 Vue/TypeScript in `src/`, Rust/Axum in `backend/axum/`. The launcher bridge, shared styles, scripts
 and pipelines come from the library `@valeriogc/nas-base-app` (command `nas-base-app`). The app
 uses the dependencies of the other NAS apps; it includes no Tauri. Version and identity are in
-`package.json`, `nas-app.json`, Cargo, Sonar and `CHANGELOG.txt`.
+`package.json`, `nas-app.json`, Cargo and `CHANGELOG.txt`.
 
 ## Structure
 

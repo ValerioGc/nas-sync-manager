@@ -27,7 +27,6 @@ const { t, locale } = useI18n();
     v-if="!devices.length"
     class="nas_empty_framed"
     :title="t.emptyDevices"
-    :description="t.emptyDevicesNote"
     data-testid="device_empty"
   >
     <template #icon>

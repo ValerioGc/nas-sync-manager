@@ -37,23 +37,19 @@ export const en = {
   version: 'Version',
   identity: 'NAS device ID',
   intro:
-    'Status and management of the synchronizations between the NAS and the computers of the local network. New synchronizations are created from the client installed on the computer.',
+    'Synchronizations between the NAS and the computers of the local network. New synchronizations are created from the client installed on the computer.',
   devicesIntro:
-    'Status and management of the computers paired with the NAS. Pairing takes place from the synchronization client and file transfers are limited to the local network.',
+    'Computers paired with the NAS. Pairing takes place from the synchronization client, on the same local network.',
   emptySyncs: 'No synchronization',
-  emptySyncsNote:
-    'Synchronizations created from the client installed on the computer are listed in this section.',
   emptyDevices: 'No paired computer',
-  emptyDevicesNote:
-    'Computers are listed in this section once paired through the synchronization client, on the same local network as the NAS.',
   engine: {
     missing: {
       title: 'Synchronization engine not installed',
-      text: 'Reinstalling the app from the Application manager installs the missing component again.',
+      text: 'To install the missing component again, the app has to be reinstalled from the Application manager.',
     },
     failing: {
       title: 'Synchronization engine not started',
-      text: 'The last start failed. A new attempt is made automatically every few seconds.',
+      text: 'Last start failed. A new attempt is made every few seconds.',
     },
     starting: {
       title: 'Synchronization engine starting',
@@ -103,10 +99,8 @@ export const en = {
   settingsModal: {
     send: 'Upload limit (KiB/s)',
     receive: 'Download limit (KiB/s)',
-    unlimited:
-      'A value of 0 removes the limit. The limits also apply to transfers over the local network.',
+    unlimited: 'A value of 0 removes the limit. The limits also apply on the local network.',
     rescan: 'Full scan (minutes)',
-    rescanHint:
-      'Changes are detected immediately. The periodic full scan also finds any that were not detected.',
+    rescanHint: 'Changes are detected immediately. The full scan finds any that were missed.',
   },
 };

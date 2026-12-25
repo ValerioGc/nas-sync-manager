@@ -36,7 +36,6 @@ const { t, locale } = useI18n();
     v-if="!syncs.length"
     class="nas_empty_framed"
     :title="t.emptySyncs"
-    :description="t.emptySyncsNote"
     data-testid="sync_empty"
   >
     <template #icon>

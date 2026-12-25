@@ -37,23 +37,19 @@ export const it = {
   version: 'Versione',
   identity: 'ID dispositivo del NAS',
   intro:
-    'Stato e gestione delle sincronizzazioni tra il NAS e i computer della rete locale. Le nuove sincronizzazioni vengono create dal client installato sul computer.',
+    'Sincronizzazioni tra il NAS e i computer della rete locale. Le nuove sincronizzazioni vengono create dal client installato sul computer.',
   devicesIntro:
-    'Stato e gestione dei computer abbinati al NAS. L’abbinamento avviene dal client di sincronizzazione e il trasferimento dei file è limitato alla rete locale.',
+    'Computer abbinati al NAS. L’abbinamento avviene dal client di sincronizzazione, sulla stessa rete locale.',
   emptySyncs: 'Nessuna sincronizzazione',
-  emptySyncsNote:
-    'Le sincronizzazioni create dal client installato sul computer vengono elencate in questa sezione.',
   emptyDevices: 'Nessun computer abbinato',
-  emptyDevicesNote:
-    'I computer vengono elencati in questa sezione dopo l’abbinamento tramite il client di sincronizzazione, sulla stessa rete locale del NAS.',
   engine: {
     missing: {
       title: 'Motore di sincronizzazione non installato',
-      text: 'La reinstallazione dell’app dal Gestore applicazioni installa di nuovo il componente mancante.',
+      text: 'Per installare di nuovo il componente mancante è necessario reinstallare l’app dal Gestore applicazioni.',
     },
     failing: {
       title: 'Motore di sincronizzazione non avviato',
-      text: 'L’ultimo avvio non è riuscito. Un nuovo tentativo viene eseguito automaticamente ogni pochi secondi.',
+      text: 'Ultimo avvio non riuscito. Un nuovo tentativo viene eseguito ogni pochi secondi.',
     },
     starting: {
       title: 'Avvio del motore di sincronizzazione',
@@ -107,10 +103,9 @@ export const it = {
   settingsModal: {
     send: 'Limite di invio (KiB/s)',
     receive: 'Limite di ricezione (KiB/s)',
-    unlimited:
-      'Il valore 0 rimuove il limite. I limiti si applicano anche ai trasferimenti sulla rete locale.',
+    unlimited: 'Il valore 0 rimuove il limite. I limiti valgono anche nella rete locale.',
     rescan: 'Scansione completa (minuti)',
     rescanHint:
-      'Le modifiche vengono rilevate immediatamente. La scansione completa periodica individua anche quelle non rilevate.',
+      'Le modifiche vengono rilevate immediatamente. La scansione completa individua quelle eventualmente sfuggite.',
   },
 };

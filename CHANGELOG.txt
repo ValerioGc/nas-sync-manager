@@ -2,6 +2,20 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.8]
+
+### Added
+
+- Show a spinner while the synchronization engine starts.
+
+### Changed
+
+- Drop the deprecated config loader of vite.
+- Trim the comments.
+- Simplify the texts and messages.
+- Leave Sonar out of the release versions.
+- Align the documents with the current state.
+
 ## [0.9.7]
 
 ### Changed

@@ -2,6 +2,12 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.9]
+
+### Fixed
+
+- Update @valeriogc/nas-base-app to version 0.9.7 and adjust theme colors.
+
 ## [0.9.8]
 
 ### Added

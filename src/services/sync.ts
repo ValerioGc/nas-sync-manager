@@ -1,7 +1,8 @@
 import type { Device, ListedSync, Settings, Status, SyncDetail, Volume } from '@/types/sync';
+import { reach } from '@/services/reach';
 
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(`api/${path}`, {
+  const response = await reach(`api/${path}`, {
     method,
     ...(body === undefined
       ? {}

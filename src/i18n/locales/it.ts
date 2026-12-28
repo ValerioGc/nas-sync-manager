@@ -1,4 +1,5 @@
 export const it = {
+  nasUnreachable: 'Il NAS non risponde. Verificare che sia acceso e collegato alla rete.',
   sectionsLabel: 'Sezioni della sincronizzazione',
   sync: 'Sincronizzazione',
   syncs: 'Sincronizzazioni',

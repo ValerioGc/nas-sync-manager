@@ -2,6 +2,12 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.11]
+
+### Added
+
+- Add ignorePerms option for folder configuration and update tests.
+
 ## [0.9.10]
 
 ### Added

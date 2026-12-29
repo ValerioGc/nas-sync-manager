@@ -84,6 +84,7 @@ async fn runs_syncthing_and_speaks_to_it_with_its_key() {
     syncthing.put_folder(&folder).await.expect("folder");
     let given = fake.known.lock().unwrap().folders["nas-abc"].clone();
     assert_eq!(given["type"], "receiveonly");
+    assert_eq!(given["ignorePerms"], true);
     assert_eq!(given["versioning"]["type"], "external");
     assert!(fake
         .known

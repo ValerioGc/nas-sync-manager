@@ -341,6 +341,8 @@ impl Syncthing {
             "devices": [{ "deviceID": folder.device }],
             "rescanIntervalS": folder.rescan_seconds,
             "fsWatcherEnabled": true,
+            // The files keep the group of the disk, which the other applications rely on.
+            "ignorePerms": true,
             "paused": true,
             "versioning": {
                 "type": "external",

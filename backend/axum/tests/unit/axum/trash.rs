@@ -1,5 +1,6 @@
 use super::*;
 use crate::test_support::Scratch;
+use std::os::unix::fs::PermissionsExt;
 
 #[test]
 fn what_the_sync_deletes_goes_to_the_trash_of_its_disk_keeping_every_version() {
@@ -7,6 +8,7 @@ fn what_the_sync_deletes_goes_to_the_trash_of_its_disk_keeping_every_version() {
     let disk = scratch.path().join("disk");
     let folder = disk.join("Foto");
     let first = scratch.write("disk/Foto/2026/a.jpg", "first");
+    fs::set_permissions(&disk, fs::Permissions::from_mode(0o2770)).unwrap();
     discard(&folder, &first, std::slice::from_ref(&disk)).unwrap();
     assert!(!first.exists());
     assert_eq!(
@@ -18,8 +20,8 @@ fn what_the_sync_deletes_goes_to_the_trash_of_its_disk_keeping_every_version() {
             .unwrap()
             .permissions()
             .mode()
-            & 0o7777,
-        0o2770
+            & 0o2000,
+        0o2000
     );
     for directory in [".nas-trash/Foto", ".nas-trash/Foto/2026"] {
         assert_eq!(
@@ -27,8 +29,8 @@ fn what_the_sync_deletes_goes_to_the_trash_of_its_disk_keeping_every_version() {
                 .unwrap()
                 .permissions()
                 .mode()
-                & 0o7777,
-            0o2770
+                & 0o2000,
+            0o2000
         );
     }
     scratch.write("disk/Foto/2026/a.jpg", "second");

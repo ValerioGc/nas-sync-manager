@@ -5,7 +5,6 @@
 use std::{
     fs,
     io::{self, ErrorKind},
-    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
 };
 
@@ -67,8 +66,8 @@ pub fn discard(folder: &Path, file: &Path, disks: &[PathBuf]) -> io::Result<()> 
     }
     let trash = disk.join(TRASH);
     if !trash.exists() {
+        // The group comes from the disk, the service may not set the setgid bit itself.
         fs::create_dir(&trash)?;
-        fs::set_permissions(&trash, fs::Permissions::from_mode(0o2770))?;
     }
     if fs::symlink_metadata(&trash)?.file_type().is_symlink() {
         return Err(io::Error::new(
@@ -120,7 +119,6 @@ fn prepare_trash_parent(trash: &Path, target: &Path) -> io::Result<()> {
                 Ok(_) => {}
                 Err(error) if error.kind() == ErrorKind::NotFound => {
                     fs::create_dir(&directory)?;
-                    fs::set_permissions(&directory, fs::Permissions::from_mode(0o2770))?;
                 }
                 Err(error) => return Err(error),
             }

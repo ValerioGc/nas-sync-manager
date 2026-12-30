@@ -2,6 +2,12 @@
 
 All notable changes to nas-sync-manager are documented in this file.
 
+## [0.9.12]
+
+### Fixed
+
+- Update @valeriogc/nas-base-app dependency to version 0.9.8.
+
 ## [0.9.11]
 
 ### Added
